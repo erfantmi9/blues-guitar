@@ -1,0 +1,67 @@
+/* Install button / iOS hint. Tokens only; no motion. */
+
+.button,
+.compactBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-block-size: var(--touch);
+  padding-inline: var(--space-4);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--accent-edge);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Inside the «بیشتر» panel: spans both columns */
+.compactBtn {
+  grid-column: 1 / -1;
+}
+
+.button:focus-visible,
+.compactBtn:focus-visible,
+.close:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.hint {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+}
+
+.hintIcon {
+  flex: none;
+  margin-block-start: 2px;
+  color: var(--accent-text);
+}
+
+.hintText {
+  flex: 1 1 auto;
+  margin: 0;
+  font-size: var(--fs-sm);
+}
+
+.close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  inline-size: var(--touch);
+  block-size: var(--touch);
+  margin: calc(-1 * var(--space-2));
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}

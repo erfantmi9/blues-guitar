@@ -7,7 +7,8 @@ import type { Lesson } from "@bg/shared";
 import { recommendedOrder } from "./content/order";
 import { stageMetas } from "./content/stages";
 import { tracks } from "./content/tracks";
-import { buildStages, stagesOfTrack, trackProgress, validateStructure } from "./structure";
+import { chromaticFromA } from "./content/noteBlocks";
+import { buildStages, durationMismatch, lessonContentProblems, readiness, sectionDurationTotal, stagesOfTrack, trackProgress, validateStructure } from "./structure";
 
 // Same files import.meta.glob registers (content/lessons/*.ts)
 const dir = join(dirname(fileURLToPath(import.meta.url)), "content/lessons");
@@ -30,8 +31,11 @@ describe("recommended order", () => {
   it("lists every registered lesson (add a new lesson to content/order.ts)", () => {
     for (const id of lessonIds) assert.ok(recommendedOrder.includes(id), `lesson "${id}" is missing from recommendedOrder`);
   });
-  it("is currently s1-l1, s2-l1, s3-l1, s4-l1", () => {
-    assert.deepEqual(recommendedOrder, ["s1-l1", "s2-l1", "s3-l1", "s4-l1"]);
+  it("is s1, s2, the three notes lessons, s3, the two timing lessons, s4", () => {
+    assert.deepEqual(recommendedOrder, ["s1-l1", "s2-l1", "notes-l1", "notes-l2", "notes-l3", "s3-l1", "timing-l1", "timing-l2", "s4-l1"]);
+  });
+  it("each lesson's session number («جلسه‌ی N») is its place in the order, so numbers are unique", () => {
+    for (const l of lessons) assert.equal(l.session, recommendedOrder.indexOf(l.id) + 1, l.id);
   });
 });
 
@@ -76,14 +80,92 @@ describe("tracks and stages", () => {
       "آکوردهای پیشرفته (۹، `sus`، ترن‌اراند)",
     ]);
     for (const t of tracks) assert.deepEqual(stagesOfTrack(stages, t.id).map((s) => s.position), stagesOfTrack(stages, t.id).map((_, i) => i + 1));
-    const newIds = ["foundation-notes", "foundation-pick", "foundation-timing", ...stagesOfTrack(stages, "chords").map((s) => s.id)];
-    for (const id of newIds) assert.equal(stages.find((s) => s.id === id)?.lessons.length, 0, `${id} should be coming soon`);
+    const soon = ["foundation-pick", ...stagesOfTrack(stages, "chords").map((s) => s.id)];
+    for (const id of soon) assert.equal(stages.find((s) => s.id === id)?.lessons.length, 0, `${id} should be coming soon`);
+    const lessonIds = (id: string) => stages.find((s) => s.id === id)?.lessons.map((l) => l.id);
+    assert.deepEqual(lessonIds("foundation-notes"), ["notes-l1", "notes-l2", "notes-l3"]);
+    assert.deepEqual(lessonIds("foundation-timing"), ["timing-l1", "timing-l2"]);
   });
 
   it("track progress counts finished lessons out of existing ones", () => {
     const done = new Set(["s1-l1"]);
-    assert.deepEqual(trackProgress(stages, "foundation", (id) => done.has(id)), { done: 1, total: 2 });
+    assert.deepEqual(trackProgress(stages, "foundation", (id) => done.has(id)), { done: 1, total: 7 });
     assert.deepEqual(trackProgress(stages, "solo", (id) => done.has(id)), { done: 0, total: 2 });
     assert.deepEqual(trackProgress(stages, "chords", () => true), { done: 0, total: 0 });
+  });
+});
+
+// ---------- Lesson content (new lessons strict) ----------
+
+const rhythmDir = join(dirname(fileURLToPath(import.meta.url)), "../practice/content/rhythms");
+const exerciseDir = join(dirname(fileURLToPath(import.meta.url)), "../practice/content/exercises");
+const idsIn = async (d: string) =>
+  new Set(
+    await Promise.all(
+      readdirSync(d)
+        .filter((f) => f.endsWith(".ts"))
+        .map(async (f) => ((await import(pathToFileURL(join(d, f)).href)).default as { id: string }).id),
+    ),
+  );
+const refs = { exerciseIds: await idsIn(exerciseDir), rhythmIds: await idsIn(rhythmDir) };
+
+/**
+ * Lessons whose sections don't add up to the declared duration. Written before this check existed;
+ * reported, not edited (teacher content). New lessons must add up exactly.
+ */
+const LEGACY_DURATION_EXEMPT = new Set<string>([
+  "s1-l1", // sections 35-40, lesson says 30-40
+  "s3-l1", // sections 35-38, lesson says 35-40
+  "s4-l1", // sections 38, lesson says 35-40
+]);
+
+describe("lesson content", () => {
+  it("links and rhythm blocks point to existing exercises and patterns; criteria and fretboards are valid", () => {
+    assert.deepEqual(lessonContentProblems(lessons, refs), []);
+  });
+
+  it("sections add up to the declared duration (strict except the listed legacy lessons)", () => {
+    for (const l of lessons) {
+      if (LEGACY_DURATION_EXEMPT.has(l.id)) continue;
+      assert.equal(durationMismatch(l), null);
+    }
+  });
+
+  it("the duration check catches a mismatch", () => {
+    const l = lessons.find((x) => x.id === "notes-l1")!;
+    assert.match(durationMismatch({ ...l, duration: 30 }) ?? "", /notes-l1: sections add up to 35-40 min/);
+    assert.equal(sectionDurationTotal(l).min, 35);
+  });
+
+  it("the reference check catches unknown exercise and pattern ids", () => {
+    const l = lessons.find((x) => x.id === "timing-l1")!;
+    const broken = {
+      ...l,
+      sections: [{ id: "x", title: "x", duration: 1, blocks: [{ type: "rhythm" as const, patternId: "nope" }, { type: "link" as const, to: "/practice?exercise=nope", text: "x" }] }],
+    };
+    const p = lessonContentProblems([broken], refs).join(" | ");
+    assert.match(p, /unknown rhythm pattern "nope"/);
+    assert.match(p, /unknown exercise "nope"/);
+  });
+
+  it("note tables in the notes lessons are built from noteAt and match the reference names", () => {
+    const tables = lessons
+      .filter((l) => l.id.startsWith("notes-"))
+      .flatMap((l) => l.sections.flatMap((s) => s.blocks))
+      .filter((b) => b.type === "table");
+    const rows = new Map(tables.flatMap((t) => (t.type === "table" ? t.rows : [])).map((r) => [r[0], r.slice(1).join(" ").replace(/`/g, "")]));
+    assert.equal(rows.get("سیم ۶"), "E F F♯ G G♯ A");
+    assert.equal(rows.get("سیم ۱"), "E F F♯ G G♯ A");
+    assert.equal(rows.get("سیم ۵"), "A A♯ B C C♯ D");
+    assert.equal(rows.get("سیم ۴"), "D D♯ E F F♯ G");
+    assert.equal(rows.get("سیم ۳"), "G G♯ A A♯ B C");
+    assert.equal(rows.get("سیم ۲"), "B C C♯ D D♯ E");
+    assert.equal(chromaticFromA(), "A  A♯  B  C  C♯  D  D♯  E  F  F♯  G  G♯");
+  });
+
+  it("readiness counts come from the data", () => {
+    const r = readiness(stages);
+    assert.equal(r.lessonCount, lessons.length);
+    assert.equal(r.readyStages.length + r.comingSoon, r.totalStages);
   });
 });

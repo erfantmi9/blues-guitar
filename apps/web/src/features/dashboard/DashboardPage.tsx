@@ -12,13 +12,14 @@ import { RichText } from "@/features/lessons/components/RichText";
 import { computeStageStatuses, getLessonProgress, isLessonDone } from "@/features/lessons/progress";
 import { faNum, formatDuration } from "@/lib/format";
 import { useStorageRevision } from "@/lib/storage";
+import { readiness } from "@/features/lessons/structure";
 import { isNewUser, lessonsInRecommendedOrder, nextRecommendedLesson, routineFromLesson } from "./home";
 import styles from "./Dashboard.module.css";
 
 const allLessons = lessonsInRecommendedOrder(recommendedOrder, lessons);
 /** Only the solo track is drawn as a neck; the other tracks are on /path */
 const soloStages = trackStages("solo");
-const readyStages = stages.filter((s) => s.lessons.length > 0).length;
+const ready = readiness(stages);
 
 /** Home: a welcome for new learners, "continue where you were" for returning ones. Both read real stored progress. */
 export function DashboardPage() {
@@ -95,8 +96,8 @@ function NewHome() {
       <div className={styles.notes}>
         <p className={styles.note}>
           <GraduationCap size={18} aria-hidden />
-          سه مسیر پایه، سولو و آکورد و ریتم کنار هم پیش می‌روند. فعلاً {faNum(readyStages)} مرحله از{" "}
-          {faNum(stages.length)} آماده است و بقیه به‌زودی می‌آیند.
+          سه مسیر پایه، سولو و آکورد و ریتم کنار هم پیش می‌روند. فعلاً {faNum(ready.lessonCount)} درس در{" "}
+          {faNum(ready.readyStages.length)} مرحله از {faNum(ready.totalStages)} آماده است و بقیه به‌زودی می‌آیند.
         </p>
         <p className={styles.note}>
           <ShieldCheck size={18} aria-hidden />

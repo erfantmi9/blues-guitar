@@ -20,12 +20,17 @@
 
 ## Conventions
 - **Tracks:** three tracks, `foundation` («پایه»), `solo` («سولو»), `chords` («آکورد و ریتم») in `features/lessons/content/tracks.ts`. Every stage in `content/stages.ts` has a `trackId`; stage order within a track = file order, and the displayed stage number is its `position` in its track (no global stage number). Stage and lesson ids never change (progress keys and `#stage-N` anchors depend on them). A stage with no lessons is "به‌زودی". Pure logic and validation in `features/lessons/structure.ts` (tested in `features/lessons/order.test.ts`).
-- **Recommended order:** `features/lessons/content/order.ts` (`recommendedOrder`) is the only source of the suggested lesson order across tracks. **Every new lesson must be added to `recommendedOrder`**; the test fails if a registered lesson is missing, an id is unknown, or one repeats. Nothing is locked; the order is only a suggestion (home "continue" card, «پیشنهاد بعدی» on `/path`).
+- **Recommended order:** `features/lessons/content/order.ts` (`recommendedOrder`) is the only source of the suggested lesson order across tracks. **Every new lesson must be added to `recommendedOrder`**; the test fails if a registered lesson is missing, an id is unknown, or one repeats. A lesson's `session` («جلسه‌ی N») must equal its place in that list (tested; adding a lesson in the middle means renumbering the later ones' `session`). Nothing is locked; the order is only a suggestion (home "continue" card, «پیشنهاد بعدی» on `/path`).
+- **Lessons today (9):** s1-l1, s2-l1, notes-l1..3 (stage `foundation-notes`), s3-l1, timing-l1..2 (stage `foundation-timing`), s4-l1. New lesson ids use the stage slug: `<slug>-l<k>`.
+- **Lesson checks** (`structure.ts` `lessonContentProblems` + `durationMismatch`, run in dev and in `order.test.ts`): links to `/practice?exercise=` / `?pattern=` and `rhythm` blocks must point to existing ids; sections must add up exactly to the lesson duration. Legacy exceptions, reported not edited: s1-l1 (35-40 vs 30-40), s3-l1 (35-38 vs 35-40), s4-l1 (38 vs 35-40).
+- **Note names:** logic uses `#` (`NoteName`); every display uses `displayNoteName()` (♯). Note tables, pre blocks and fretboards in lessons are built from `noteAt` (`features/lessons/content/noteBlocks.ts`), never typed by hand.
+- **Fretboard:** `fretCount` (default 12, unchanged 900-wide geometry). ≤ 7 frets = compact canvas, fits a phone without scrolling (e.g. `fretCount={5}`). `quiz` mode: labels say only «سیم n، فرت f», every cell is a focusable button, clicks never reveal names.
 - **`/path`:** jump links to the three tracks (with progress), then one section per track with a progress bar (finished / existing lessons). `PathNeck` is drawn for the solo track only (also on home).
 - **Content:** each lesson, tab exercise and backing track is its own file, registered automatically with `import.meta.glob`:
   - lessons: `apps/web/src/features/lessons/content/lessons/`
   - tab exercises: `apps/web/src/features/practice/content/exercises/`
   - backing tracks: `apps/web/src/features/practice/content/backing/`
+  - rhythm patterns: `apps/web/src/features/practice/content/rhythms/` (validated on load; helpers like `noteExercises.ts` live next to these folders, not inside)
   - Don't put other `.ts` files (e.g. tests) in these folders: the glob would pick them up.
 - **Storage:** only through `apps/web/src/lib/storage` (`defineKey` with a schema `version`, `useStoredValue`). Never use `localStorage` directly.
 - **Design tokens:** only in `apps/web/src/styles/global.css` (dark and light themes). No hard-coded colors in components.
@@ -38,6 +43,12 @@
 - `/glossary/instrument?view=full|head|body|amp&part=<term id>`: SVG instrument map. Geometry in `features/glossary/instrument/parts.ts` (hotspot `part` = level-0 term id; tested: 44 px touch areas never overlap at 390 px), drawings in `art.tsx`, hotspots are HTML buttons over the SVG. Level-0 cards on the map get «نشانش بده».
 - `/learn` and `/learn/:id`: articles in `features/learn/content/articles/` (one file each, at most 4 sections), rendered with the lesson `ContentBlockView`.
 
+## Practice (`/practice`)
+- Tabs in the URL (`features/practice/tabs.ts`, tested): `/practice` or `?exercise=<id>` → exercises (metronome + TabPlayer), `?tab=notes` → note finder, `?tab=rhythm` / `?pattern=<id>` → rhythm player.
+- Exercise list order is explicit (`content/exerciseOrder.ts`: s1, s2, notes-string-6..1, notes-find-*, s3, s4; unknown prefixes last).
+- **Note finder** (`features/practice/noteFinder/`): modes name→place, place→name, with your own guitar; frets 0-5, string filter, naturals only (default), 10/20 questions, no timer, no immediate repeat. Pure logic in `logic.ts` (tested). Settings + best accuracy per mode in `practice:notes` v1 (backed up). Sound only via `playPluck` after an answer; `stopActiveMetronome()` first. No microphone.
+- **Rhythm patterns** (`RhythmPattern` in shared): whole slots only (`hits` = slot indexes, `slotsPerBeat` 1-4). Logic/validation/labels in `lib/practice/rhythm.ts` (tested). `RhythmPlayer` and `TabPlayer` share `usePlayerEngine.ts` (metronome scheduler, count-in, loop, stop on hidden, wake lock) and `BpmControl`; hits use `lib/audio/hit.ts`, clicks stay on whole beats. Settings in `practice:rhythm` v1 (backed up); the display-delay setting is shared with the tab player. Lesson block `{ type: "rhythm", patternId }` draws the static grid.
+
 ## String direction (intentional)
 - Tab: string 1 (thinnest, `e`) on the top line (`TabStaff.tsx`).
 - Fretboard: string 1 at the bottom, as a guitarist sees the neck (`components/fretboard/geometry.ts`).
@@ -45,7 +56,15 @@
 ## Audio engine
 - One shared `AudioContext` (`lib/audio/context.ts`).
 - Metronome, TabPlayer and Backing Track all run on `createMetronome` (lookahead scheduler on the audio clock, `lib/audio/metronome.ts`).
-- Only one engine plays at a time: `activeMetronome` in `metronome.ts`; starting one stops the others.
+- Only one engine plays at a time: `activeMetronome` in `metronome.ts`; starting one stops the others. The rhythm player runs on the same engine.
+- `lib/activity.ts`: every engine (while playing) and a lesson session timer (running or paused) mark the app "busy"; the PWA update button waits for it.
+
+## PWA (offline + install)
+- `vite-plugin-pwa` (devDependency, generateSW). One manifest: `public/manifest.webmanifest` (plugin has `manifest: false`). Service worker in production builds only (`devOptions.enabled: false`).
+- Precache = the whole build (90 entries, ~830 KiB on 2026-11-28). `navigateFallback: index.html` except `/assets/` and paths with an extension (`src/app/pwaConfig.ts`, tested), so a missing file is a real 404. `vercel.json` rewrites only extensionless paths for the same reason; `sw.js`, `workbox-*.js` and the manifest are real files with `no-cache`.
+- Updates: `registerType: "prompt"`, never an automatic reload (`src/app/pwa.ts`: `onNeedReload` reloads only the tab that asked). Toast «نسخه‌ی جدید آماده است» (`PwaToast`), button disabled («بعد از توقف تمرین») while busy. Error-page reload activates a waiting version. One-time «برنامه آماده‌ی استفاده‌ی آفلاین است».
+- Install: Chromium `beforeinstallprompt` → «نصب برنامه» in settings and «بیشتر»; iOS Safari → Share → Add to Home Screen hint, dismissal stored in `pwa:install` v1 (UI preference, not backed up). Hidden when standalone. Settings shows the version (`VERCEL_GIT_COMMIT_SHA` 7 chars, else "dev") and «بررسی نسخه‌ی جدید».
+- How to test: build, serve `apps/web/dist` (e.g. `vite preview`), open, check the SW is active and caches hold the precache; stop the server and reload pages (offline); rebuild (build time changes `sw.js`), restart, `registration.update()` → toast; start an exercise → button disabled. Clean up: unregister the SW and delete caches for the test origin.
 
 ## Music content
 Lesson and exercise content comes from the user's teacher. Enter the text **exactly** as given; don't rewrite or "improve" it.
@@ -58,6 +77,9 @@ Lesson and exercise content comes from the user's teacher. Enter the text **exac
 - `tsx` (used by `npm test`) is only declared in `apps/api`; it resolves through workspace hoisting.
 - The backing track page shows only the first track (`backingTracks[0]`), with no selector.
 - Stage status "locked" and the metronome's `setClick` are not used anywhere.
+- **npm on Windows: drive-letter case.** From a cwd spelled `c:\…` (as VS Code opens the folder), `npm install` / `npm ls` crash inside Arborist ("reading 'location'" / "'edgesOut'"); from `C:\…` the same commands work. Run npm from an uppercase-drive shell (PowerShell `Set-Location C:\...` normalises it). Not a project bug; the build itself is guarded (see below).
+- The rhythm grid scrolls sideways for wide patterns on a phone (16 sixteenths per bar don't fit 390 px); it follows the current slot while playing.
+- The PWA toast and the lesson session timer bar share the space above the bottom bar; during a session the toast (disabled) covers the timer bar until closed.
 
 ## Build: duplicate React (fixed 2026-11-22)
 - **Symptom:** production build showed the error page on every lazy page ("Cannot read properties of null (reading 'useSyncExternalStore' / 'useContext' / 'useRef')"); layout and menu still rendered; dev mode was fine.

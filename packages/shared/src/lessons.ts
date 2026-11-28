@@ -28,7 +28,9 @@ export type ContentBlock =
   /** Link to another page in the app, e.g. "/practice?exercise=…" */
   | { type: "link"; to: string; text: string }
   /** Preformatted monospace text, left-to-right (e.g. a text tab); line breaks preserved */
-  | { type: "pre"; text: string; caption?: string };
+  | { type: "pre"; text: string; caption?: string }
+  /** A rhythm pattern (features/practice/content/rhythms) drawn as a static grid of slots with count labels; no playback */
+  | { type: "rhythm"; patternId: string; caption?: string };
 
 export type Section = {
   /** Stable within the lesson */

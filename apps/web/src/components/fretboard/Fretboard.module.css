@@ -20,6 +20,13 @@
   font-family: var(--font);
 }
 
+/* Compact neck (up to 7 frets, e.g. frets 0 to 5): fits the screen, no scrolling, so it is drawn larger */
+.wrap[data-compact] .svg {
+  min-inline-size: 0;
+  max-inline-size: 620px;
+  margin-inline: auto;
+}
+
 .grain path {
   fill: none;
   stroke: var(--wood-grain);
@@ -98,6 +105,14 @@
 
 .cell:hover {
   fill: var(--accent-soft);
+}
+
+/* Quiz mode: cells are focusable buttons */
+.cell:focus-visible {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: 3;
+  outline: none;
 }
 
 /* ===== Dots ===== */

@@ -3,8 +3,8 @@ import type { FretPosition, HighlightedNote, NoteName, StringNumber } from "@bg/
 import { playPluck } from "@/lib/audio/pluck";
 import { faNum } from "@/lib/format";
 import { usePrefersReducedMotion } from "@/lib/hooks/usePrefersReducedMotion";
-import { frequencyAt, noteAt } from "@/lib/music";
-import { createGeometry, DOT_R } from "./geometry";
+import { displayNoteName, frequencyAt, noteAt } from "@/lib/music";
+import { createGeometry, DOT_R, isCompact } from "./geometry";
 import styles from "./Fretboard.module.css";
 
 export type NoteClickEvent = FretPosition & { note: NoteName };
@@ -19,8 +19,16 @@ export type FretboardProps = {
    * empty cells don't react. Default: every cell on the neck is clickable.
    */
   readOnly?: boolean;
-  /** Number of frets (default 12) */
-  frets?: number;
+  /**
+   * Frets shown after the open-string column (default 12). Up to 7 frets the neck is drawn
+   * larger and fits a phone without scrolling (e.g. fretCount=5 for frets 0 to 5).
+   */
+  fretCount?: number;
+  /**
+   * Quiz mode (note finder): labels never give the note away ("سیم n، فرت f"), every cell is a
+   * focusable button, and a tapped empty cell shows no name. The parent gives feedback and sound.
+   */
+  quiz?: boolean;
   /** Play a sound on click (default true) */
   sound?: boolean;
   ariaLabel?: string;
@@ -34,12 +42,16 @@ const isWound = (s: number) => s >= 3;
 
 const keyOf = (p: FretPosition) => `${p.string}:${p.fret}`;
 
+/** Position only, never the note (quiz mode): "سیم ۶، فرت ۰" */
+export const cellLabel = (p: FretPosition) => `سیم ${faNum(p.string)}، فرت ${faNum(p.fret)}`;
+
 export function Fretboard({
   highlightedNotes = [],
   showNoteNames = false,
   onNoteClick,
   readOnly = false,
-  frets = 12,
+  fretCount: frets = 12,
+  quiz = false,
   sound = true,
   ariaLabel = "دسته‌ی گیتار",
 }: FretboardProps) {
@@ -104,7 +116,8 @@ export function Fretboard({
     if (sound) playPluck(frequencyAt(pos.string, pos.fret));
     pluckString(pos.string);
     if (highlightedKeys.has(key)) {
-      setRevealed((prev) => (prev.has(key) ? prev : new Set(prev).add(key)));
+      // Quiz mode: a click never reveals the name (the parent decides what to show)
+      if (!quiz) setRevealed((prev) => (prev.has(key) ? prev : new Set(prev).add(key)));
     } else {
       setTapped(pos);
     }
@@ -149,6 +162,7 @@ export function Fretboard({
     const key = keyOf(pos);
     const note = noteAt(pos.string, pos.fret);
     const posLabel = pos.fret === 0 ? "سیم باز" : `فرت ${faNum(pos.fret)}`;
+    const label = quiz ? cellLabel(pos) : `سیم ${faNum(pos.string)}، ${posLabel}، نت ${displayNoteName(note)}`;
     return (
       <g
         key={`${opts.kind}-${key}`}
@@ -157,7 +171,7 @@ export function Fretboard({
         data-variant={opts.variant}
         role="button"
         tabIndex={0}
-        aria-label={`سیم ${faNum(pos.string)}، ${posLabel}، نت ${note}`}
+        aria-label={label}
         onClick={() => activate(pos)}
         onKeyDown={(e) => onKey(e, pos)}
         style={opts.color ? { color: opts.color } : undefined}
@@ -178,7 +192,7 @@ export function Fretboard({
   };
 
   return (
-    <div ref={wrapRef} className={styles.wrap} dir="ltr">
+    <div ref={wrapRef} className={styles.wrap} dir="ltr" data-compact={isCompact(frets) || undefined}>
       <svg viewBox={`0 0 ${g.W} ${g.H}`} className={styles.svg} role="group" aria-label={ariaLabel}>
         <defs>
           {/* Dark wood: darker toward the edges of the neck */}
@@ -290,7 +304,9 @@ export function Fretboard({
                   height={g.gap}
                   className={styles.cell}
                   onClick={() => activate(pos)}
-                  aria-hidden
+                  {...(quiz
+                    ? { role: "button", tabIndex: 0, "aria-label": cellLabel(pos), onKeyDown: (e: KeyboardEvent) => onKey(e, pos) }
+                    : { "aria-hidden": true })}
                 />
               );
             }),
@@ -299,12 +315,12 @@ export function Fretboard({
         {/* Last tapped cell */}
         {tapped &&
           !highlightedKeys.has(keyOf(tapped)) &&
-          renderDot(tapped, { text: noteAt(tapped.string, tapped.fret), delayMs: 0, kind: "tapped" })}
+          renderDot(tapped, { text: quiz ? null : displayNoteName(noteAt(tapped.string, tapped.fret)), delayMs: 0, kind: "tapped" })}
 
         {/* Highlighted dots */}
         {visible.map((n, i) => {
           const key = keyOf(n);
-          const name = noteAt(n.string, n.fret);
+          const name = displayNoteName(noteAt(n.string, n.fret));
           const text = revealed.has(key) ? name : (n.label ?? (showNoteNames ? name : null));
           return renderDot(n, { text, color: n.color, delayMs: i * 60, kind: "highlight", variant: n.variant });
         })}

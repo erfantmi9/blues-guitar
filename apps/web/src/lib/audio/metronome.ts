@@ -15,6 +15,7 @@
  * (e.g. 2 = eighth notes). All ticks are on the same audio clock; clicks are
  * only on full beats. Default 1 = previous behavior.
  */
+import { busyId, setBusy } from "../activity";
 import { getAudioContext } from "./context";
 
 export const BPM_MIN = 40;
@@ -167,8 +168,11 @@ export function createMetronome(options: MetronomeOptions = {}) {
   const beatListeners = new Set<(e: BeatEvent) => void>();
   const scheduleListeners = new Set<(e: BeatEvent) => void>();
   const playingListeners = new Set<(playing: boolean) => void>();
+  /** Reported as "busy" while playing, so an app update waits until practice stops */
+  const activityId = busyId("engine");
   const setPlaying = (p: boolean) => {
     playing = p;
+    setBusy(activityId, p);
     playingListeners.forEach((l) => l(p));
   };
 

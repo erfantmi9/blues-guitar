@@ -1,7 +1,7 @@
 /**
  * Tracks → stages → lessons. Pure (no import.meta, React or storage), so it is unit-tested.
  */
-import type { Lesson, Stage, StageMeta, Track, TrackId } from "@bg/shared";
+import type { Duration, Lesson, Stage, StageMeta, Track, TrackId } from "@bg/shared";
 
 /**
  * Stages grouped by track (track display order, then file order within the track),
@@ -57,4 +57,65 @@ export function validateStructure(
   }
   for (const id of lessonIds) if (!seen.has(id)) p.push(`recommendedOrder: lesson "${id}" is missing`);
   return p;
+}
+
+// ---------- Lesson content checks ----------
+
+const range = (d: Duration) => (typeof d === "number" ? { min: d, max: d } : d);
+
+/** Sum of the sections' minimum and maximum durations */
+export function sectionDurationTotal(lesson: Lesson): { min: number; max: number } {
+  return lesson.sections.reduce((t, s) => ({ min: t.min + range(s.duration).min, max: t.max + range(s.duration).max }), { min: 0, max: 0 });
+}
+
+/** null when the sections add up exactly to the lesson's declared duration */
+export function durationMismatch(lesson: Lesson): string | null {
+  const sum = sectionDurationTotal(lesson);
+  const declared = range(lesson.duration);
+  return sum.min === declared.min && sum.max === declared.max
+    ? null
+    : `${lesson.id}: sections add up to ${sum.min}-${sum.max} min, lesson says ${declared.min}-${declared.max}`;
+}
+
+/** Ids a lesson may refer to: tab exercises (?exercise=) and rhythm patterns (rhythm block, ?pattern=) */
+export type ContentRefs = { exerciseIds: ReadonlySet<string>; rhythmIds: ReadonlySet<string> };
+
+/** Mistakes inside lessons (empty = fine): criteria, fretboard ranges, and references to exercises / patterns */
+export function lessonContentProblems(lessons: readonly Lesson[], refs: ContentRefs): string[] {
+  const p: string[] = [];
+  for (const l of lessons) {
+    const ids = l.completion.criteria.map((c) => c.id);
+    if (new Set(ids).size !== ids.length) p.push(`${l.id}: duplicate criterion id`);
+    if (l.completion.minRequired > ids.length) p.push(`${l.id}: minRequired > criteria`);
+    for (const s of l.sections) {
+      for (const b of s.blocks) {
+        const at = `${l.id}/${s.id}`;
+        if (b.type === "fretboard") {
+          const max = b.frets ?? 12;
+          for (const n of b.highlightedNotes)
+            if (n.string < 1 || n.string > 6 || n.fret < 0 || n.fret > max) p.push(`${at}: fretboard note out of range (string ${n.string}, fret ${n.fret})`);
+        }
+        if (b.type === "rhythm" && !refs.rhythmIds.has(b.patternId)) p.push(`${at}: unknown rhythm pattern "${b.patternId}"`);
+        if (b.type === "link" && b.to.startsWith("/practice")) {
+          const q = new URLSearchParams(b.to.split("?")[1] ?? "");
+          const ex = q.get("exercise");
+          const pat = q.get("pattern");
+          if (ex !== null && !refs.exerciseIds.has(ex)) p.push(`${at}: link to unknown exercise "${ex}"`);
+          if (pat !== null && !refs.rhythmIds.has(pat)) p.push(`${at}: link to unknown rhythm pattern "${pat}"`);
+        }
+      }
+    }
+  }
+  return p;
+}
+
+/** What is ready, for texts like «فعلاً ۹ درس در ۶ مرحله آماده است» (built from data so they never go stale) */
+export function readiness(stages: readonly Stage[]) {
+  const ready = stages.filter((s) => s.lessons.length > 0);
+  return {
+    readyStages: ready,
+    lessonCount: ready.reduce((n, s) => n + s.lessons.length, 0),
+    totalStages: stages.length,
+    comingSoon: stages.length - ready.length,
+  };
 }

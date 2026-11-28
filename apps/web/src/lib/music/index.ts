@@ -55,6 +55,17 @@ export function midiToFrequency(midi: number, a4 = 440): number {
   return a4 * 2 ** ((midi - 69) / 12);
 }
 
+/**
+ * How a note name is shown to people: the sharp sign ♯ instead of "#" (F# → F♯).
+ * Logic, ids and storage keep the "#" spelling (NoteName). Use this in every display.
+ */
+export const displayNoteName = (name: NoteName | string): string => name.replace(/#/g, "♯");
+
+/** The 7 natural notes (no sharp), in musical-alphabet order starting from A */
+export const NATURAL_NOTES: readonly NoteName[] = ["A", "B", "C", "D", "E", "F", "G"];
+
+export const isNatural = (name: NoteName) => !name.includes("#");
+
 export function frequencyAt(string: number, fret: number, tuning: readonly number[] = STANDARD_TUNING): number {
   return midiToFrequency(midiAt(string, fret, tuning));
 }

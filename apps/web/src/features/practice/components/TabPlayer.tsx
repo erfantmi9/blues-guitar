@@ -7,9 +7,10 @@ import { BPM_MAX, BPM_MIN } from "@/lib/audio/metronome";
 import { VISUAL_OFFSET_LIMIT } from "../exerciseSettings";
 import { faNum } from "@/lib/format";
 import { usePrefersReducedMotion } from "@/lib/hooks/usePrefersReducedMotion";
-import { noteAt } from "@/lib/music";
+import { displayNoteName, noteAt } from "@/lib/music";
 import { activeNotesAt, neighborsAt } from "@/lib/practice";
 import { useTabPlayer, type PlayerView } from "../useTabPlayer";
+import { BpmControl } from "./BpmControl";
 import { TabStaff } from "./TabStaff";
 import styles from "../tabPlayer.module.css";
 
@@ -28,8 +29,6 @@ type Props = {
   /** Relative change (±10ms) */
   onVisualOffsetStep: (delta: number) => void;
 };
-
-const STEPS = [-5, -1, +1, +5];
 
 /** Fretboard dots: current note (bright, with finger number), next note (preview), previous note (faded) */
 function fretboardNotes(exercise: TabExercise, view: PlayerView, loop: boolean): HighlightedNote[] {
@@ -72,7 +71,7 @@ export function TabPlayer({
   const currentNames =
     view.phase === "play"
       ? activeNotesAt(exercise.notes, view.beatPos)
-          .map((n) => noteAt(n.string, n.fret))
+          .map((n) => displayNoteName(noteAt(n.string, n.fret)))
           .join(" ")
       : "";
 
@@ -126,30 +125,7 @@ export function TabPlayer({
         </p>
       )}
 
-      <div className={styles.bpmRow}>
-        <div className={styles.bpmSteps} dir="ltr">
-          {STEPS.slice(0, 2).map((s) => (
-            <button key={s} type="button" className={styles.stepBtn} onClick={() => onBpmStep(s)} disabled={bpm <= BPM_MIN}>
-              −{faNum(Math.abs(s))}
-            </button>
-          ))}
-          <output className={styles.bpmValue}>
-            {faNum(bpm)}
-            <small>
-              <bdi dir="ltr">BPM</bdi>
-            </small>
-          </output>
-          {STEPS.slice(2).map((s) => (
-            <button key={s} type="button" className={styles.stepBtn} onClick={() => onBpmStep(s)} disabled={bpm >= BPM_MAX}>
-              +{faNum(s)}
-            </button>
-          ))}
-        </div>
-        <Button variant="ghost" onClick={onBpmReset} disabled={bpm === exercise.bpmDefault} title="بازنشانی تمپو">
-          <RotateCcw size={16} aria-hidden />
-          پیش‌فرض ({faNum(exercise.bpmDefault)})
-        </Button>
-      </div>
+      <BpmControl bpm={bpm} min={BPM_MIN} max={BPM_MAX} defaultBpm={exercise.bpmDefault} onStep={onBpmStep} onReset={onBpmReset} />
 
       <div className={styles.toggles}>
         <label className={styles.toggle}>

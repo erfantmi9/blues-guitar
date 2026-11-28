@@ -1,5 +1,7 @@
 import type { Lesson, Stage, TrackId } from "@bg/shared";
-import { buildStages, stagesOfTrack, validateStructure } from "../structure";
+import { exercises } from "@/features/practice/content";
+import { rhythmPatterns } from "@/features/practice/content/rhythmPatterns";
+import { buildStages, lessonContentProblems, stagesOfTrack, validateStructure } from "../structure";
 import { recommendedOrder } from "./order";
 import { stageMetas } from "./stages";
 import { tracks } from "./tracks";
@@ -34,22 +36,12 @@ export const trackOfLesson = (lesson: Lesson) => {
 
 // Catch content mistakes early during development
 if (import.meta.env.DEV) {
-  const problems: string[] = validateStructure(stageMetas, tracks, lessons, recommendedOrder);
-  for (const l of lessons) {
-    const ids = l.completion.criteria.map((c) => c.id);
-    if (new Set(ids).size !== ids.length) problems.push(`${l.id}: duplicate criterion id`);
-    if (l.completion.minRequired > ids.length) problems.push(`${l.id}: minRequired > criteria`);
-    for (const s of l.sections) {
-      for (const b of s.blocks) {
-        if (b.type !== "fretboard") continue;
-        const max = b.frets ?? 12;
-        for (const n of b.highlightedNotes) {
-          if (n.string < 1 || n.string > 6 || n.fret < 0 || n.fret > max) {
-            problems.push(`${l.id}/${s.id}: fretboard note out of range (string ${n.string}, fret ${n.fret})`);
-          }
-        }
-      }
-    }
-  }
+  const problems: string[] = [
+    ...validateStructure(stageMetas, tracks, lessons, recommendedOrder),
+    ...lessonContentProblems(lessons, {
+      exerciseIds: new Set(exercises.map((e) => e.id)),
+      rhythmIds: new Set(rhythmPatterns.map((r) => r.id)),
+    }),
+  ];
   if (problems.length) console.error("[lessons] content problems:\n" + problems.join("\n"));
 }

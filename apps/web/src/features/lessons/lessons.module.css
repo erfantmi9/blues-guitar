@@ -26,6 +26,15 @@
   overflow-wrap: anywhere;
 }
 
+/* "(`A7 D7 E7`)": parenthesis + English kept together on one line (RichText) */
+.nowrap {
+  white-space: nowrap;
+}
+
+.nowrap .latin {
+  overflow-wrap: normal;
+}
+
 /* ===== Path page ===== */
 
 /* Jump links to the three tracks, with progress (3 columns even at 390 px) */

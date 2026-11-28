@@ -3,7 +3,7 @@ import type { Lesson } from "@bg/shared";
 const lesson: Lesson = {
   id: "s4-l1",
   stageId: "stage-4",
-  session: 4,
+  session: 9,
   title: "ریتم و `Backing Track`",
   goal: "بتوانی ضرب را با پا بگیری، حس شافل را بشناسی، و روی `Backing Track` با `Minor Pentatonic` بزنی، از ریشه شروع کنی و روی ریشه تمام کنی.",
   duration: { min: 35, max: 40 },

@@ -4,6 +4,7 @@ import { RefreshCw, RotateCcw } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { isChunkLoadError } from "./errors";
 import { NotFoundPage } from "./NotFoundPage";
+import { reloadApp } from "./pwa";
 import styles from "./Fallback.module.css";
 
 function Fallback({ chunk, onRetry }: { chunk: boolean; onRetry: () => void }) {
@@ -23,7 +24,8 @@ function Fallback({ chunk, onRetry }: { chunk: boolean; onRetry: () => void }) {
           <RotateCcw size={18} aria-hidden />
           دوباره تلاش
         </button>
-        <button type="button" className={styles.secondary} onClick={() => window.location.reload()}>
+        {/* Also activates a waiting app version, if there is one */}
+        <button type="button" className={styles.secondary} onClick={reloadApp}>
           <RefreshCw size={18} aria-hidden />
           بارگذاری مجدد سایت
         </button>
@@ -41,7 +43,7 @@ export function RouteError() {
   if (import.meta.env.DEV) console.error(error);
   // Failed module imports can be cached by the browser; a fresh document retries their download.
   const retry = () => isChunkLoadError(error)
-    ? window.location.reload()
+    ? reloadApp()
     : navigate(`${location.pathname}${location.search}${location.hash}`, { replace: true });
   return <Fallback chunk={isChunkLoadError(error)} onRetry={retry} />;
 }

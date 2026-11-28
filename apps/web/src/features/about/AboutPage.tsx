@@ -3,6 +3,9 @@ import { useLocation } from "react-router";
 import { Logo } from "@/components/brand/Logo";
 import { site } from "@/config/site";
 import { RichText } from "@/features/lessons/components/RichText";
+import { stages } from "@/features/lessons/content";
+import { readiness } from "@/features/lessons/structure";
+import { faNum } from "@/lib/format";
 import styles from "./about.module.css";
 
 /** /about. Text is entered exactly as given; the feedback section appears only when site.feedbackEmail is set. */
@@ -27,7 +30,7 @@ export function AboutPage() {
       </p>
 
       <Section id="ready" title="چه چیزی آماده است">
-        فعلاً مرحله‌های ۱ تا ۴ آماده‌اند: آشنایی با ساز، خوندن `Tab`، `Minor Pentatonic` و ریتم با `Backing Track`. مرحله‌های ۵ تا ۹ (`Bending`، `Blues Scale`، بلوز ۱۲ میزانی، `Lick`ها و اولین سولو) به‌زودی می‌آیند.
+        {readyText()}
       </Section>
 
       <Section id="honest" title="یک نکته‌ی صادقانه">
@@ -44,6 +47,10 @@ export function AboutPage() {
 
       <Section id="sounds" title="صداها">
         همه‌ی صداها (`Metronome`، سازهای `Backing Track` و صدای نت‌ها) در خود مرورگر ساخته می‌شوند، نه از روی ضبط یا آهنگ دیگران.
+      </Section>
+
+      <Section id="install" title="نصب و استفاده‌ی آفلاین">
+        `Slow Bend` را می‌شود مثل یک برنامه روی گوشی نصب کرد. بعد از اولین بار باز کردن، درس‌ها، تمرین‌ها و صداها بدون اینترنت هم کار می‌کنند.
       </Section>
 
       {site.feedbackEmail && (
@@ -63,6 +70,16 @@ export function AboutPage() {
         <RichText text="اسم هنرمندان (مثل `BB King` و `Beth Hart`) فقط برای الهام آمده است و این سایت با هیچ‌کدام ارتباطی ندارد." />
       </p>
     </article>
+  );
+}
+
+/** Built from the lesson data, so it stays true when lessons are added */
+function readyText(): string {
+  const r = readiness(stages);
+  return (
+    `فعلاً ${faNum(r.lessonCount)} درس در ${faNum(r.readyStages.length)} مرحله آماده است: ` +
+    `${r.readyStages.map((s) => s.title).join("، ")}. ` +
+    `${faNum(r.comingSoon)} مرحله‌ی دیگر در سه مسیر «پایه»، «سولو» و «آکورد و ریتم» به‌زودی می‌آیند.`
   );
 }
 

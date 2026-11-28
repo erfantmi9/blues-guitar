@@ -5,12 +5,12 @@ import { Card } from "@/components/ui/Card";
 import { ComingSoon } from "@/components/ui/ComingSoon";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { faNum } from "@/lib/format";
-import { noteAt } from "@/lib/music";
+import { displayNoteName, noteAt } from "@/lib/music";
 
 export function FretboardPage() {
   const [last, setLast] = useState<NoteClickEvent | null>(null);
   // Note name only (e.g. G), no octave
-  const name = last ? noteAt(last.string, last.fret) : null;
+  const name = last ? displayNoteName(noteAt(last.string, last.fret)) : null;
 
   return (
     <>

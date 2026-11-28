@@ -1,5 +1,6 @@
 import type { TabExercise } from "@bg/shared";
 import { sortNotes, validateExercise } from "@/lib/practice";
+import { compareExercises } from "./exerciseOrder";
 
 /**
  * Tab exercise registry.
@@ -33,8 +34,8 @@ if (problems.length) {
   );
 }
 
-/** Sorted by id (ids start with the session number, e.g. s1-…) so order is stable */
-export const exercises: TabExercise[] = valid.sort((a, b) => a.id.localeCompare(b.id));
+/** In lesson order (see exerciseOrder.ts) */
+export const exercises: TabExercise[] = valid.sort(compareExercises);
 
 /** Content errors; shown in the UI only in development */
 export const exerciseProblems: readonly ExerciseProblem[] = problems;

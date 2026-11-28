@@ -10,6 +10,8 @@ import { progressKey } from "@/features/lessons/progress";
 import { backingSettingsKey } from "@/features/practice/backingSettings";
 import { exerciseSettingsKey } from "@/features/practice/exerciseSettings";
 import { metronomeSettingsKey } from "@/features/practice/useMetronome";
+import { isNoteFinderSettings, noteFinderSettingsKey } from "@/features/practice/noteFinder/settings";
+import { isRhythmSettings, rhythmSettingsKey } from "@/features/practice/rhythmSettings";
 import { isBackingSettings, isExerciseSettings, isGlossaryProgress, isLessonProgress, isMetronomeSettings } from "./backupSchema";
 
 const k = <T,>(def: KeyDef<T>, validate: (x: unknown) => boolean): BackupKey => ({ def: def as KeyDef<unknown>, validate });
@@ -20,4 +22,6 @@ export const backupKeys: BackupKey[] = [
   k(metronomeSettingsKey, isMetronomeSettings),
   k(exerciseSettingsKey, isExerciseSettings),
   k(backingSettingsKey, isBackingSettings),
+  k(noteFinderSettingsKey, isNoteFinderSettings),
+  k(rhythmSettingsKey, isRhythmSettings),
 ];

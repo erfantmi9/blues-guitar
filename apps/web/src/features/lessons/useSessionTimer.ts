@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useReducer, useState } from "react";
+import { busyId, setBusy } from "@/lib/activity";
 import { useWakeLock } from "@/lib/hooks/useWakeLock";
 
 export type TimerStatus = "idle" | "running" | "paused" | "finished";
@@ -78,6 +79,14 @@ export function useSessionTimer(durationsSec: number[]) {
   }, [now, state.status, state.endAt]);
 
   useWakeLock(state.status === "running");
+
+  // A session in progress (running or paused) holds back an app update reload
+  const [activityId] = useState(() => busyId("session-timer"));
+  const inSession = state.status === "running" || state.status === "paused";
+  useEffect(() => {
+    setBusy(activityId, inSession);
+    return () => setBusy(activityId, false);
+  }, [activityId, inSession]);
 
   const remainingMs =
     state.status === "running" && state.endAt !== null ? Math.max(0, state.endAt - now) : state.remainingMs;

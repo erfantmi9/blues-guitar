@@ -3,6 +3,8 @@ import { Link, NavLink, Outlet, useLocation, useNavigation } from "react-router"
 import { Ellipsis } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { Footer } from "./Footer";
+import { InstallApp } from "./InstallApp";
+import { PwaToast } from "./PwaToast";
 import { navItems, type NavItem } from "./navItems";
 import styles from "./Layout.module.css";
 
@@ -52,6 +54,7 @@ export function Layout() {
         </div>
         <Footer />
       </main>
+      <PwaToast />
     </div>
   );
 }
@@ -99,6 +102,7 @@ function MoreMenu({ items, active, pathname }: { items: NavItem[]; active: boole
             {label}
           </Link>
         ))}
+        <InstallApp compact />
       </div>
     </>
   );

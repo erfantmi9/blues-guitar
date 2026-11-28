@@ -1,0 +1,111 @@
+/* Rhythm grid and player. Tokens only; motion is transform/opacity and stops under reduced-motion. */
+
+.grid {
+  display: grid;
+  gap: var(--space-3);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding-block: var(--space-1);
+}
+
+.bar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-2);
+}
+
+.barNum {
+  min-inline-size: 1.4em;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  padding-block-start: 4px;
+}
+
+.beats {
+  display: flex;
+  gap: 10px;
+}
+
+/* One beat = one group of cells, separated from the next beat */
+.beat {
+  display: flex;
+  flex: 1 1 0;
+  gap: 3px;
+  padding: 3px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+
+.slot {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  flex: 1 1 0;
+  min-inline-size: 22px;
+}
+
+.cell {
+  display: block;
+  inline-size: 100%;
+  block-size: 30px;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  background: transparent;
+  opacity: 0.45;
+  transition: transform 80ms var(--ease-out), opacity 80ms var(--ease-out);
+}
+
+.cell[data-hit] {
+  background: var(--accent);
+  border-color: var(--accent-edge);
+  opacity: 1;
+}
+
+/* The slot being heard now */
+.cell[data-current] {
+  transform: scaleY(1.18);
+  opacity: 1;
+  box-shadow: 0 0 0 2px var(--accent-2);
+}
+
+.label {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--muted);
+  line-height: 1;
+}
+
+.label[data-beat] {
+  color: var(--text);
+  font-weight: 800;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cell {
+    transition: none;
+  }
+  .cell[data-current] {
+    transform: none;
+  }
+}
+
+/* ===== Player ===== */
+
+.player {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+.figure {
+  margin: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.caption {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}

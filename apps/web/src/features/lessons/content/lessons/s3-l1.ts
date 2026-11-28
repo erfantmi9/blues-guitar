@@ -7,7 +7,7 @@ const POSITION_1 = [...A_MINOR_PENTATONIC_POS1];
 const lesson: Lesson = {
   id: "s3-l1",
   stageId: "stage-3",
-  session: 3,
+  session: 6,
   title: "`Minor Pentatonic` پوزیشن ۱ (`A`)",
   goal: "شکل اسکیل `Minor Pentatonic` را روی دسته حفظ کنی، بالا و پایین بزنی و نت اصلی (`A`) را پیدا کنی.",
   duration: { min: 35, max: 40 },

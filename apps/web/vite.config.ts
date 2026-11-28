@@ -1,7 +1,9 @@
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
+import { VitePWA } from "vite-plugin-pwa";
 import { site } from "./src/config/site";
 import { duplicateModuleProblems } from "./src/app/bundleGuard";
+import { NAVIGATE_FALLBACK_DENYLIST, PRECACHE_GLOBS, appVersion } from "./src/app/pwaConfig";
 
 /**
  * Fails the build if a module is bundled twice (same file under ids differing in case, or a second
@@ -38,7 +40,34 @@ function siteUrlTags(): Plugin {
 export default defineConfig({
   // Served from the domain root (Vercel); routes like /practice are rewritten to index.html
   base: "/",
-  plugins: [react(), siteUrlTags(), noDuplicateModules()],
+  plugins: [
+    react(),
+    siteUrlTags(),
+    noDuplicateModules(),
+    // Offline + installable. The manifest stays public/manifest.webmanifest (one source of truth),
+    // so the plugin must not generate a second one. Service worker in production builds only.
+    VitePWA({
+      registerType: "prompt", // never auto-reload: the learner presses «بارگذاری مجدد» (src/app/pwa.ts)
+      injectRegister: false, // registered by src/app/pwa.ts
+      manifest: false,
+      includeManifestIcons: false,
+      devOptions: { enabled: false },
+      workbox: {
+        globPatterns: PRECACHE_GLOBS,
+        navigateFallback: "index.html",
+        navigateFallbackDenylist: NAVIGATE_FALLBACK_DENYLIST,
+        cleanupOutdatedCaches: true,
+        // Waits for the learner (prompt), but once activated it controls open pages at once,
+        // so "offline ready" is true right after the first visit
+        skipWaiting: false,
+        clientsClaim: true,
+      },
+    }),
+  ],
+  define: {
+    __APP_VERSION__: JSON.stringify(appVersion(process.env.VERCEL_GIT_COMMIT_SHA)),
+    __APP_BUILD_TIME__: JSON.stringify(new Date().toISOString()),
+  },
   build: {
     rolldownOptions: {
       output: {

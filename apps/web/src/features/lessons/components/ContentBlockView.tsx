@@ -2,6 +2,8 @@ import type { ContentBlock, ListItem } from "@bg/shared";
 import { Link } from "react-router";
 import { AlertTriangle, ChevronLeft, Info, Lightbulb, PlayCircle } from "lucide-react";
 import { Fretboard } from "@/components/fretboard/Fretboard";
+import { RhythmGrid } from "@/features/practice/components/RhythmGrid";
+import { getRhythm } from "@/features/practice/content/rhythmPatterns";
 import { RichText } from "./RichText";
 import styles from "../lessons.module.css";
 
@@ -108,7 +110,7 @@ export function ContentBlockView({ block }: { block: ContentBlock }) {
             readOnly
             highlightedNotes={block.highlightedNotes}
             showNoteNames={block.showNoteNames}
-            frets={block.frets}
+            fretCount={block.frets}
           />
           {block.caption && (
             <figcaption className={styles.figcaption}>
@@ -131,6 +133,21 @@ export function ContentBlockView({ block }: { block: ContentBlock }) {
           )}
         </figure>
       );
+
+    case "rhythm": {
+      // Static grid only (no playback); the lesson links to the rhythm player for sound.
+      // An unknown id is caught by the lesson content check; render nothing rather than crash.
+      const pattern = getRhythm(block.patternId);
+      if (!pattern) return null;
+      return (
+        <figure className={styles.figure}>
+          <RhythmGrid pattern={pattern} />
+          <figcaption className={styles.figcaption}>
+            <RichText text={block.caption ?? pattern.title} />
+          </figcaption>
+        </figure>
+      );
+    }
 
     case "link":
       return (
