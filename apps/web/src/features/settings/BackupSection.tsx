@@ -1,5 +1,6 @@
-import { useId, useRef, useState, type ChangeEvent } from "react";
+import { useId, useRef, useState, type ChangeEvent, type ReactElement } from "react";
 import { AlertTriangle, CheckCircle2, Download, Upload } from "lucide-react";
+import { BrandName } from "@/components/brand/Logo";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { RichText } from "@/features/lessons/components/RichText";
@@ -11,10 +12,14 @@ import { summarize, type BackupSummary } from "./backupSchema";
 import styles from "./settings.module.css";
 
 /** Plain-language messages; nothing from the file itself is ever shown */
-const ERRORS: Record<BackupError, string> = {
+const ERRORS: Record<BackupError, string | ReactElement> = {
   "too-large": "فایل بزرگ‌تر از ۲ مگابایت است.",
   "not-json": "این فایل قابل خواندن نیست (`JSON` معتبر نیست).",
-  "wrong-app": "این فایل پشتیبان `Slow Bend` نیست.",
+  "wrong-app": (
+    <>
+      این فایل پشتیبان <BrandName /> نیست.
+    </>
+  ),
   "unknown-key": "این فایل کلید ناشناخته دارد؛ هیچ داده‌ای تغییر نکرد.",
   "newer-format": "این فایل با نسخه‌ی جدیدتری از سایت ساخته شده. صفحه را دوباره بارگذاری کن و باز امتحان کن.",
   "wrong-format": "قالب این فایل شناخته‌شده نیست.",
@@ -26,7 +31,7 @@ const ERRORS: Record<BackupError, string> = {
 
 type State =
   | { step: "idle" }
-  | { step: "error"; message: string }
+  | { step: "error"; message: string | ReactElement }
   | { step: "confirm"; entries: RestoreEntry[]; incoming: BackupSummary; current: BackupSummary; ignored: number; exportedAt: string | null }
   | { step: "done" };
 
@@ -120,7 +125,7 @@ export function BackupSection() {
         {state.step === "error" && (
           <p className={styles.error} role="alert">
             <AlertTriangle size={18} aria-hidden />
-            <RichText text={state.message} />
+            {typeof state.message === "string" ? <RichText text={state.message} /> : state.message}
           </p>
         )}
         {state.step === "done" && (

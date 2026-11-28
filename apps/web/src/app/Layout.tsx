@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigation } from "react-router";
 import { Ellipsis } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
+import { site } from "@/config/site";
 import { Footer } from "./Footer";
 import { InstallApp } from "./InstallApp";
 import { PwaToast } from "./PwaToast";
@@ -23,7 +24,7 @@ export function Layout() {
   return (
     <div className={styles.shell}>
       <header className={styles.header}>
-        <Link to="/" className={styles.brand} aria-label="Slow Bend، خانه">
+        <Link to="/" className={styles.brand} aria-label={`${site.name}، خانه`}>
           <Logo size={34} animate compact />
         </Link>
       </header>
@@ -39,8 +40,10 @@ export function Layout() {
               className={`${styles.navItem} ${active ? styles.active : ""} ${item.place === "more" ? styles.inMore : ""}`}
               aria-current={active ? "page" : undefined}
             >
-              <Icon size={22} strokeWidth={1.8} aria-hidden />
-              <span>{item.label}</span>
+              <span className={styles.navIcon}>
+                <Icon size={22} strokeWidth={active ? 2.2 : 1.8} aria-hidden />
+              </span>
+              <span className={styles.navLabel}>{item.label}</span>
             </NavLink>
           );
         })}
@@ -91,8 +94,10 @@ function MoreMenu({ items, active, pathname }: { items: NavItem[]; active: boole
         aria-controls={panelId}
         onClick={() => setOpen((o) => !o)}
       >
-        <Ellipsis size={22} strokeWidth={1.8} aria-hidden />
-        <span>بیشتر</span>
+        <span className={styles.navIcon}>
+          <Ellipsis size={22} strokeWidth={active || open ? 2.2 : 1.8} aria-hidden />
+        </span>
+        <span className={styles.navLabel}>بیشتر</span>
       </button>
       {open && <button type="button" className={styles.backdrop} aria-label="بستن" tabIndex={-1} onClick={() => setOpen(false)} />}
       <div ref={panelRef} id={panelId} className={styles.morePanel} data-open={open || undefined} hidden={!open}>

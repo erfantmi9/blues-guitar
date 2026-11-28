@@ -44,6 +44,7 @@
 
 .kicker {
   margin: 0;
+  padding-inline-end: 64px; /* room for the corner mark on a phone (returning home) */
   color: var(--accent-text);
   font-weight: 700;
   font-size: var(--fs-sm);
@@ -78,14 +79,7 @@
 
 .brandTitle {
   margin: 0;
-  font-size: clamp(2.4rem, 11vw, 3.6rem);
-  font-weight: 900;
   line-height: 1;
-  letter-spacing: -0.02em;
-}
-
-.accent {
-  color: var(--accent-text);
 }
 
 .lead {
@@ -174,7 +168,8 @@
     block-size: auto;
   }
 
-  .continueTitle {
+  .continueTitle,
+  .kicker {
     padding-inline-end: 0;
   }
 }

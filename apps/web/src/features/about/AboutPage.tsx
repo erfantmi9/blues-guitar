@@ -1,6 +1,6 @@
-import { useEffect } from "react";
+import { useEffect, type ReactElement } from "react";
 import { useLocation } from "react-router";
-import { Logo } from "@/components/brand/Logo";
+import { BrandName, Logo } from "@/components/brand/Logo";
 import { site } from "@/config/site";
 import { RichText } from "@/features/lessons/components/RichText";
 import { stages } from "@/features/lessons/content";
@@ -19,14 +19,17 @@ export function AboutPage() {
   return (
     <article className={styles.page}>
       <header className={styles.header}>
-        <Logo variant="mark" size={56} />
-        <h1 className={styles.title}>
-          درباره‌ی <bdi dir="ltr">Slow Bend</bdi>
-        </h1>
+        <Logo size={48} />
+        <div>
+          <h1 className={styles.title}>
+            درباره‌ی <BrandName />
+          </h1>
+          <p className={styles.pronounce}>تلفظ: گلوفرت</p>
+        </div>
       </header>
 
       <p className={styles.lead}>
-        <RichText text="`Slow Bend` یک مسیر آموزشی رایگان برای شروع گیتار الکتریک و سبک بلوز است، برای کسی که از صفر شروع می‌کند." />
+        <BrandName /> یک مسیر آموزشی رایگان برای شروع گیتار الکتریک و سبک بلوز است، برای کسی که از صفر شروع می‌کند.
       </p>
 
       <Section id="ready" title="چه چیزی آماده است">
@@ -50,7 +53,9 @@ export function AboutPage() {
       </Section>
 
       <Section id="install" title="نصب و استفاده‌ی آفلاین">
-        `Slow Bend` را می‌شود مثل یک برنامه روی گوشی نصب کرد. بعد از اولین بار باز کردن، درس‌ها، تمرین‌ها و صداها بدون اینترنت هم کار می‌کنند.
+        <>
+          <BrandName /> را می‌شود مثل یک برنامه روی گوشی نصب کرد. بعد از اولین بار باز کردن، درس‌ها، تمرین‌ها و صداها بدون اینترنت هم کار می‌کنند.
+        </>
       </Section>
 
       {site.feedbackEmail && (
@@ -83,15 +88,14 @@ function readyText(): string {
   );
 }
 
-function Section({ id, title, children }: { id: string; title: string; children: string }) {
+/** children: a string (rendered with RichText, `...` = LTR) or ready-made elements (e.g. with <BrandName />) */
+function Section({ id, title, children }: { id: string; title: string; children: string | ReactElement }) {
   return (
     <section id={id} className={styles.section} aria-labelledby={`about-${id}`}>
       <h2 id={`about-${id}`} className={styles.sectionTitle}>
         {title}
       </h2>
-      <p>
-        <RichText text={children} />
-      </p>
+      <p>{typeof children === "string" ? <RichText text={children} /> : children}</p>
     </section>
   );
 }
