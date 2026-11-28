@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import { Logo } from "@/components/brand/Logo";
 import { site } from "@/config/site";
 import styles from "./Layout.module.css";
 
@@ -6,9 +7,7 @@ import styles from "./Layout.module.css";
 export function Footer() {
   return (
     <footer className={styles.footer}>
-      <span className={styles.footerName} dir="ltr">
-        {site.name}
-      </span>
+      <Logo size={24} className={styles.footerName} />
       <nav aria-label="پیوندهای پایین صفحه" className={styles.footerLinks}>
         <Link to="/about">درباره</Link>
         <Link to="/about#privacy">حریم خصوصی</Link>

@@ -60,6 +60,11 @@
   --string-wound: #c2a57e; /* bronze wound */
   --dot-edge: rgb(0 0 0 / 0.35);
 
+  /* --- Brand (Glowfret mark; the same in both themes). public/favicon.svg and icons/*.png use these hex values. --- */
+  --brand-amber: #e8872b;
+  --brand-ink: #14110f;
+  --brand-cream: #ede3d3;
+
   /* --- Dark colors (base) --- */
   color-scheme: dark;
   --bg: #14110f;

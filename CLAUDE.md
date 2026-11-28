@@ -1,10 +1,18 @@
 # CLAUDE.md
 
 ## Project
-**Slow Bend** («گیتار بلوز، قدم‌به‌قدم»): a public site for learning electric guitar (Blues path) from zero. Persian, right-to-left (RTL).
-- Logo: `components/brand/Logo.tsx` (variants full / mark; colors from tokens). The static icons in `public/` (favicon.svg, icons/*.png) are drawn from the same geometry; regenerate them if the mark changes.
+**Glowfret** («گیتار بلوز، قدم‌به‌قدم»; pronounced «گلوفرت»; renamed from "Slow Bend" on 2026-11-28): a public site for learning electric guitar (Blues path) from zero. Persian, right-to-left (RTL).
+- Brand: see "Brand" below.
 - Menu (`app/navItems.ts`): `place: "bar"` items are in the phone's bottom bar, `place: "more"` go into «بیشتر» on a phone; the desktop sidebar shows all. The header holds only the logo.
 - Home (`features/dashboard`): logic in `home.ts` (tested). New user = no lesson started (ticked criterion, report, non-empty draft or completion) and no glossary term learned; practice settings don't count. Otherwise: continue the first unfinished lesson in `recommendedOrder` (card shows its track label and a «مسیر دیگری انتخاب کن» link to `/path`), routine built from its Sections (rows link only to `/practice` or `/backing`), stats from stored data only (no streaks or BPM records).
+
+## Brand
+- Name in `config/site.ts` (`site.name`). Inside Persian text use `<BrandName />` (`components/brand/Logo.tsx`): a `bdi dir="ltr"` in the body font, not the mono font of backtick spans (so not `` `Glowfret` `` in RichText).
+- Tokens (same in both themes) in `global.css`: `--brand-amber` #e8872b, `--brand-ink` #14110f, `--brand-cream` #ede3d3.
+- Mark geometry (viewBox 120, draw order = array order) is data in `components/brand/markGeometry.ts`: `MARK_FULL` (tile, nut, 3 strings, 3 frets, ring, note) and `MARK_COMPACT` (2 strings, 2 frets, bigger note; used automatically at size ≤ 32). `LogoMark` renders it with `var(--brand-*)`; `Logo` = mark + wordmark «Glow» (`--text`) «fret» (`--accent-text`), Vazirmatn Variable weight 600, gap 0.5em; `variant="mark"` keeps the name for screen readers; `compact` hides the wordmark under 480 px. `animate`: the ring brightens once (opacity 0.3 → 0.6 → 0.3), off with reduced-motion.
+- Full logo: header (wordmark hidden on phones), new-user home hero, /about, 404, footer. Mark only: error page, returning-user home cards.
+- Static icons are generated from the same data with colors read from the tokens (`markSvg` + `brandColorsFromCss`): `public/favicon.svg` (compact), `icons/favicon-32.png` (compact), `icon-192/512.png` (full, rounded tile, transparent corners), `icon-maskable-512.png` (square tile, content scaled to 66 %), `apple-touch-icon.png` 180 (square tile). There is no generator in the repo (rendered with headless Chrome from a throwaway script); `src/app/brand.test.ts` fails if favicon.svg no longer matches the geometry, so regenerate the icons when the mark changes. At 16 px the frets of the compact mark blur.
+- `src/app/brand.test.ts` also fails if the old name appears in src, public or index.html (tests excepted), and pins manifest `id`/`scope`/`start_url` = "/" (installed apps update in place).
 
 ## Structure (npm workspaces monorepo)
 - `apps/web`: Vite + React + TypeScript + React Router. The site.
@@ -61,7 +69,7 @@
 
 ## PWA (offline + install)
 - `vite-plugin-pwa` (devDependency, generateSW). One manifest: `public/manifest.webmanifest` (plugin has `manifest: false`). Service worker in production builds only (`devOptions.enabled: false`).
-- Precache = the whole build (90 entries, ~830 KiB on 2026-11-28). `navigateFallback: index.html` except `/assets/` and paths with an extension (`src/app/pwaConfig.ts`, tested), so a missing file is a real 404. `vercel.json` rewrites only extensionless paths for the same reason; `sw.js`, `workbox-*.js` and the manifest are real files with `no-cache`.
+- Precache = the whole build (91 entries, ~832 KiB on 2026-11-28, after the Glowfret rebrand). `navigateFallback: index.html` except `/assets/` and paths with an extension (`src/app/pwaConfig.ts`, tested), so a missing file is a real 404. `vercel.json` rewrites only extensionless paths for the same reason; `sw.js`, `workbox-*.js` and the manifest are real files with `no-cache`.
 - Updates: `registerType: "prompt"`, never an automatic reload (`src/app/pwa.ts`: `onNeedReload` reloads only the tab that asked). Toast «نسخه‌ی جدید آماده است» (`PwaToast`), button disabled («بعد از توقف تمرین») while busy. Error-page reload activates a waiting version. One-time «برنامه آماده‌ی استفاده‌ی آفلاین است».
 - Install: Chromium `beforeinstallprompt` → «نصب برنامه» in settings and «بیشتر»; iOS Safari → Share → Add to Home Screen hint, dismissal stored in `pwa:install` v1 (UI preference, not backed up). Hidden when standalone. Settings shows the version (`VERCEL_GIT_COMMIT_SHA` 7 chars, else "dev") and «بررسی نسخه‌ی جدید».
 - How to test: build, serve `apps/web/dist` (e.g. `vite preview`), open, check the SW is active and caches hold the precache; stop the server and reload pages (offline); rebuild (build time changes `sw.js`), restart, `registration.update()` → toast; start an exercise → button disabled. Clean up: unregister the SW and delete caches for the test origin.
@@ -91,7 +99,7 @@ Lesson and exercise content comes from the user's teacher. Enter the text **exac
 ## Public release configuration
 - The site owner must fill `feedbackEmail`, `repoUrl`, and `siteUrl` in `apps/web/src/config/site.ts`. They deliberately stay empty until supplied: no guessed email/domain/repository. Empty values hide feedback/repository links and canonical/og:url tags. No og:image or sitemap yet.
 - `/about` is lazy; footer links to `/about#privacy`. Unknown paths and invalid lesson/glossary-level IDs show the Persian 404. Initial lazy import failures are converted into throwing page components so the page boundary renders reliably; retry reloads the document because browsers may cache failed module imports.
-- Progress backup lives in settings. Keep existing storage key names/prefixes. Register new progress keys in `features/settings/backupKeys.ts` with schema validation. Imports reject unknown keys, newer schemas and files over 2 MiB, migrate supported older schemas, then ask for explicit replacement confirmation. Empty backups are valid. Imported strings are never rendered as HTML.
+- Progress backup lives in settings. Files are written with `app: "glowfret"` and named `glowfret-backup-<date>.json`; `app: "slow-bend"` (backups from before the rename) is still accepted (`LEGACY_BACKUP_APPS` in `lib/storage/backup.ts`). `format` is 1. Keep existing storage key names/prefixes. Register new progress keys in `features/settings/backupKeys.ts` with schema validation. Imports reject unknown keys, newer schemas and files over 2 MiB, migrate supported older schemas, then ask for explicit replacement confirmation. Empty backups are valid. Imported strings are never rendered as HTML.
 - Persistent restore uses the adapter batch method (not normal writes that fall back to memory). It snapshots originals, frees replaced keys, and restores originals on write failure. Synchronous quota-failure rollback is tested; localStorage does not offer crash-safe or cross-tab transactions, so browser termination or simultaneous writes during restore remain limitations.
 - Security headers are in `vercel.json`. CSP is deliberately deferred: audio, workers and build asset loading need a separately designed/tested policy.
 

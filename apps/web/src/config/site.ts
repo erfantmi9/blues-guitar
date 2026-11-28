@@ -11,7 +11,7 @@ export type SiteConfig = {
 };
 
 export const site: Readonly<SiteConfig> = {
-  name: "Slow Bend",
+  name: "Glowfret",
   tagline: "گیتار بلوز، قدم‌به‌قدم",
   /** Address for feedback (mailto link on /about and in the footer). Empty = hidden. */
   feedbackEmail: "",

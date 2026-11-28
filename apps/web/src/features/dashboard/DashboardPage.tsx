@@ -40,9 +40,7 @@ function NewHome() {
         <div className={styles.heroText}>
           <p className={styles.kicker}>گیتار بلوز، قدم‌به‌قدم</p>
           <h1 id="home-title" className={styles.brandTitle}>
-            <span dir="ltr">
-              Slow <span className={styles.accent}>Bend</span>
-            </span>
+            <Logo size={64} animate />
           </h1>
           <p className={styles.lead}>از صفر، با گیتار الکتریک، قدم‌به‌قدم تا اولین سولوی بلوز</p>
           <div className={styles.actions}>
@@ -58,7 +56,6 @@ function NewHome() {
             </Link>
           </div>
         </div>
-        <Logo variant="mark" size={168} animate className={styles.heroMark} />
       </section>
 
       <section aria-labelledby="how-title">

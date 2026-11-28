@@ -6,61 +6,132 @@
   inset-inline: var(--space-3);
   /* Phone: just above the bottom bar (which already includes the safe-area inset) */
   inset-block-end: calc(var(--nav-h) + env(safe-area-inset-bottom) + var(--space-2));
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "badge body close"
+    "actions actions actions";
+  align-items: start;
+  column-gap: var(--space-3);
+  padding: var(--space-3);
+  padding-inline-end: var(--space-2);
+  overflow: hidden;
+  border-radius: var(--radius-lg);
   border: 1px solid var(--border-strong);
-  background: var(--surface);
+  background:
+    radial-gradient(90% 140% at 100% 0%, var(--accent-soft), transparent 60%),
+    var(--surface);
   box-shadow: var(--shadow-2);
-  animation: toastIn var(--dur) var(--ease-out) both;
+  animation: toastIn var(--dur-slow) var(--ease-spring) both;
 }
 
-.icon {
-  flex: none;
-  color: var(--accent-text);
+/* Amber edge on the start side */
+.toast::before {
+  content: "";
+  position: absolute;
+  inset-block: var(--space-3);
+  inset-inline-start: 0;
+  inline-size: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--accent);
+}
+
+.badge {
+  grid-area: badge;
+  display: grid;
+  place-items: center;
+  inline-size: 40px;
+  block-size: 40px;
+  border-radius: 50%;
+  background: linear-gradient(160deg, var(--accent-hi), var(--accent-lo));
+  color: var(--accent-contrast);
+  box-shadow: 0 0 0 4px var(--accent-soft), 0 4px 14px var(--accent-glow);
+}
+
+.body {
+  grid-area: body;
+  display: grid;
+  gap: 2px;
+  padding-block-start: 1px;
+}
+
+.title {
+  margin: 0;
+  font-weight: 800;
+  font-size: var(--fs-base);
+  line-height: var(--lh-tight);
+  color: var(--text);
 }
 
 .text {
-  flex: 1 1 auto;
-  min-inline-size: 0;
-  font-weight: 700;
-  font-size: var(--fs-sm);
+  margin: 0;
+  font-size: var(--fs-xs);
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.close {
+  grid-area: close;
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 36px;
+  block-size: 36px;
+  margin-block-start: -4px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+/* Bigger touch area than the visible circle */
+.close::after {
+  content: "";
+  position: absolute;
+  inline-size: var(--touch);
+  block-size: var(--touch);
+}
+
+.close:hover {
+  background: var(--surface-2);
+}
+
+.actions {
+  grid-area: actions;
+  margin-block-start: var(--space-3);
 }
 
 .action {
-  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  inline-size: 100%;
   min-block-size: var(--touch);
-  padding-inline: var(--space-3);
-  border-radius: var(--radius-sm);
+  padding-inline: var(--space-4);
+  border-radius: var(--radius);
   border: 1px solid var(--accent-edge);
-  background: var(--accent);
+  background: linear-gradient(180deg, var(--accent-hi), var(--accent-lo));
   color: var(--accent-contrast);
   font: inherit;
   font-weight: 800;
   font-size: var(--fs-sm);
+  box-shadow: 0 4px 14px var(--accent-glow);
   cursor: pointer;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.action:active:not(:disabled) {
+  transform: scale(0.98);
 }
 
 .action:disabled {
   border-color: var(--border-strong);
   background: var(--surface-2);
   color: var(--muted);
+  box-shadow: none;
   cursor: not-allowed;
-}
-
-.close {
-  flex: none;
-  display: grid;
-  place-items: center;
-  inline-size: var(--touch);
-  block-size: var(--touch);
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--muted);
-  cursor: pointer;
 }
 
 .action:focus-visible,
@@ -69,10 +140,38 @@
   outline-offset: 2px;
 }
 
+/* Offline-ready: calm teal instead of amber */
+.calm {
+  background:
+    radial-gradient(90% 140% at 100% 0%, var(--accent-2-soft), transparent 60%),
+    var(--surface);
+}
+
+.calm::before {
+  background: var(--accent-2);
+}
+
+.calm .badge {
+  background: var(--accent-2);
+  color: var(--accent-2-contrast);
+  box-shadow: 0 0 0 4px var(--accent-2-soft), 0 4px 14px var(--accent-2-glow);
+}
+
+/* The refresh arrows turn once when the toast appears */
+.spin {
+  animation: spin 0.9s 0.25s var(--ease-out) both;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(-200deg);
+  }
+}
+
 @keyframes toastIn {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(16px) scale(0.97);
   }
 }
 
@@ -80,12 +179,13 @@
   .toast {
     inset-inline: auto var(--space-5);
     inset-block-end: calc(var(--space-5) + env(safe-area-inset-bottom));
-    max-inline-size: 460px;
+    inline-size: 380px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .toast {
+  .toast,
+  .spin {
     animation: none;
   }
 }

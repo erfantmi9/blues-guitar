@@ -5,7 +5,9 @@
  */
 import type { KeyDef } from "./types";
 
-export const BACKUP_APP = "slow-bend";
+export const BACKUP_APP = "glowfret";
+/** Compatibility: backups made before the rename to Glowfret (2026-11) have app "slow-bend"; they are still accepted. */
+export const LEGACY_BACKUP_APPS: readonly string[] = ["slow-bend"];
 export const BACKUP_FORMAT = 1;
 export const BACKUP_MAX_BYTES = 2 * 1024 * 1024;
 
@@ -57,10 +59,10 @@ export function buildBackup(keys: readonly BackupKey[], readRaw: (key: string) =
   return { app: BACKUP_APP, format: BACKUP_FORMAT, exportedAt: now.toISOString(), data };
 }
 
-/** e.g. slow-bend-backup-2026-11-21.json (local date) */
+/** e.g. glowfret-backup-2026-11-21.json (local date) */
 export function backupFileName(now = new Date()): string {
   const p = (n: number) => String(n).padStart(2, "0");
-  return `slow-bend-backup-${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())}.json`;
+  return `glowfret-backup-${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())}.json`;
 }
 
 /**
@@ -75,7 +77,9 @@ export function parseBackup(text: string, byteSize: number, keys: readonly Backu
   } catch {
     return { ok: false, error: "not-json" };
   }
-  if (!isObject(json) || json.app !== BACKUP_APP) return { ok: false, error: "wrong-app" };
+  if (!isObject(json) || typeof json.app !== "string" || !(json.app === BACKUP_APP || LEGACY_BACKUP_APPS.includes(json.app))) {
+    return { ok: false, error: "wrong-app" };
+  }
   if (typeof json.format === "number" && json.format > BACKUP_FORMAT) return { ok: false, error: "newer-format" };
   if (json.format !== BACKUP_FORMAT) return { ok: false, error: "wrong-format" };
   if (!isObject(json.data)) return { ok: false, error: "no-data" };

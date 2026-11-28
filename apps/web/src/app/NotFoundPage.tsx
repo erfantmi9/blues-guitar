@@ -7,7 +7,7 @@ import styles from "./Fallback.module.css";
 export function NotFoundPage() {
   return (
     <section className={styles.box} aria-labelledby="not-found-title">
-      <Logo variant="mark" size={64} />
+      <Logo size={56} />
       <h1 id="not-found-title" className={styles.title}>
         این صفحه پیدا نشد
       </h1>

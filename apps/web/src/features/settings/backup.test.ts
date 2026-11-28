@@ -68,7 +68,7 @@ describe("backup round trip", () => {
   it("exports only stored keys, with their schema version, and restores them into an empty browser", () => {
     const { store } = seeded();
     const file = buildBackup(KEYS, store.readRaw, new Date("2026-11-21T08:00:00Z"));
-    assert.equal(file.app, "slow-bend");
+    assert.equal(file.app, "glowfret");
     assert.equal(file.format, 1);
     assert.equal(file.exportedAt, "2026-11-21T08:00:00.000Z");
     assert.deepEqual(Object.keys(file.data).sort(), ["glossary:progress", "lesson-progress:s1-l1", "practice:exercises"]);
@@ -87,7 +87,7 @@ describe("backup round trip", () => {
   it("restore replaces: known keys missing from the file are removed", () => {
     const { store } = seeded();
     store.set(L2, { ...EMPTY, checkedCriteria: ["x"] });
-    const only = parse(fileText({ app: "slow-bend", format: 1, exportedAt: "x", data: { "lesson-progress:s1-l1": { v: 1, data: EMPTY } } }));
+    const only = parse(fileText({ app: "glowfret", format: 1, exportedAt: "x", data: { "lesson-progress:s1-l1": { v: 1, data: EMPTY } } }));
     assert.ok(only.ok);
     assert.equal(only.exportedAt, null); // invalid date is dropped, not shown
     const removes = keysToRemove(KEYS, only.entries, (k) => store.readRaw(k) !== null);
@@ -107,7 +107,7 @@ describe("backup round trip", () => {
     const before = new Map(adapter.map);
     const parsed = parse(
       fileText({
-        app: "slow-bend",
+        app: "glowfret",
         format: 1,
         data: {
           "lesson-progress:s1-l1": { v: 1, data: EMPTY },
@@ -123,21 +123,32 @@ describe("backup round trip", () => {
   });
 
   it("file name has the date", () => {
-    assert.equal(backupFileName(new Date(2026, 10, 21)), "slow-bend-backup-2026-11-21.json");
+    assert.equal(backupFileName(new Date(2026, 10, 21)), "glowfret-backup-2026-11-21.json");
   });
 });
 
 describe("backup validation", () => {
-  const ok = (data: Record<string, unknown>) => fileText({ app: "slow-bend", format: 1, exportedAt: "2026-11-21T08:00:00Z", data });
+  const ok = (data: Record<string, unknown>) => fileText({ app: "glowfret", format: 1, exportedAt: "2026-11-21T08:00:00Z", data });
 
   it("corrupt file → not-json; wrong app or format → rejected", () => {
     assert.deepEqual(parse("{ not json"), { ok: false, error: "not-json" });
     assert.deepEqual(parse(""), { ok: false, error: "not-json" });
     assert.deepEqual(parse("[]"), { ok: false, error: "wrong-app" });
     assert.deepEqual(parse(fileText({ app: "other", format: 1, data: {} })), { ok: false, error: "wrong-app" });
-    assert.deepEqual(parse(fileText({ app: "slow-bend", format: 2, data: {} })), { ok: false, error: "newer-format" });
-    assert.deepEqual(parse(fileText({ app: "slow-bend", format: "1", data: {} })), { ok: false, error: "wrong-format" });
-    assert.deepEqual(parse(fileText({ app: "slow-bend", format: 1, data: [] })), { ok: false, error: "no-data" });
+    assert.deepEqual(parse(fileText({ app: "glowfret", format: 2, data: {} })), { ok: false, error: "newer-format" });
+    assert.deepEqual(parse(fileText({ app: "glowfret", format: "1", data: {} })), { ok: false, error: "wrong-format" });
+    assert.deepEqual(parse(fileText({ app: "glowfret", format: 1, data: [] })), { ok: false, error: "no-data" });
+  });
+
+  it("accepts backups made before the rename (app \"slow-bend\"); rejects any other app name", () => {
+    const legacy = parse(fileText({ app: "slow-bend", format: 1, exportedAt: "2026-11-21T08:00:00Z", data: { "lesson-progress:s1-l1": { v: 1, data: done } } }));
+    assert.ok(legacy.ok);
+    assert.deepEqual(legacy.entries.map((e) => e.def.key), ["lesson-progress:s1-l1"]);
+    assert.ok(parse(ok({})).ok);
+    for (const app of ["Glowfret", "slowbend", "Slow Bend", "", 1, null]) {
+      assert.deepEqual(parse(fileText({ app, format: 1, data: {} })), { ok: false, error: "wrong-app" }, String(app));
+    }
+    assert.deepEqual(parse(fileText({ format: 1, data: {} })), { ok: false, error: "wrong-app" });
   });
 
   it("unknown keys reject the entire file", () => {

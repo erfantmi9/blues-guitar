@@ -66,8 +66,7 @@
 }
 
 .footerName {
-  font-weight: 800;
-  color: var(--text);
+  flex: none;
 }
 
 .footerLinks {
@@ -115,8 +114,14 @@
   grid-auto-columns: 1fr;
   block-size: calc(var(--nav-h) + env(safe-area-inset-bottom));
   padding-block-end: env(safe-area-inset-bottom);
-  background: var(--surface);
-  border-block-start: 1px solid var(--border);
+  padding-inline: var(--space-1);
+  /* A soft sheet: rounded top, a faint lamp glow from above, hairline edge */
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  border: 1px solid var(--border);
+  border-block-end: 0;
+  background:
+    radial-gradient(60% 120% at 50% 0%, var(--bg-glow), transparent 70%),
+    var(--surface);
   box-shadow: var(--nav-shadow);
 }
 
@@ -126,18 +131,70 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
+  gap: 3px;
   min-inline-size: 0;
   padding: 0;
   border: 0;
   background: none;
   font: inherit;
-  font-size: var(--fs-xs);
+  font-size: 11px;
+  font-weight: 500;
   white-space: nowrap;
   color: var(--muted);
   text-decoration: none;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
   transition: color var(--dur-fast);
+}
+
+/* Icon with an amber pill behind it when active (phone) */
+.navIcon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 56px;
+  block-size: 30px;
+  isolation: isolate; /* keeps the pill (z-index -1) above the bar's background */
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.navIcon::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent-edge);
+  opacity: 0;
+  transform: scaleX(0.5);
+  transition:
+    opacity var(--dur) var(--ease-out),
+    transform var(--dur-slow) var(--ease-spring);
+}
+
+.navIcon svg {
+  position: relative;
+}
+
+.navLabel {
+  max-inline-size: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.navItem:active .navIcon {
+  transform: scale(0.9);
+}
+
+.navItem:focus-visible {
+  outline: none;
+}
+
+.navItem:focus-visible .navIcon {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--radius-pill);
 }
 
 /* Phone: these live in «بیشتر» instead of the bar */
@@ -211,29 +268,27 @@
   }
 }
 
-/* Small "lamp" above the active item */
-.navItem::before {
-  content: "";
-  position: absolute;
-  inset-block-start: 0;
-  inline-size: 28px;
-  block-size: 3px;
-  border-radius: 0 0 3px 3px;
-  background: var(--accent);
-  box-shadow: 0 0 10px var(--accent);
-  opacity: 0;
-  transform: scaleX(0.4);
-  transition: opacity var(--dur), transform var(--dur) var(--ease-out);
-}
-
 .navItem.active {
   color: var(--accent-text);
   font-weight: 700;
 }
 
-.navItem.active::before {
+.navItem.active .navIcon::before {
   opacity: 1;
   transform: scaleX(1);
+}
+
+/* Desktop sidebar: a small "lamp" beside the active item (hidden on the phone bar, which uses the pill) */
+.navItem::before {
+  content: "";
+  position: absolute;
+  display: none;
+  border-radius: 3px;
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--accent);
+  opacity: 0;
+  transform: scaleY(0.4);
+  transition: opacity var(--dur), transform var(--dur) var(--ease-out);
 }
 
 @media (min-width: 900px) {
@@ -271,6 +326,7 @@
     gap: var(--space-1);
     background: none;
     border: none;
+    border-radius: 0;
     box-shadow: none;
   }
 
@@ -281,18 +337,40 @@
     padding-inline: var(--space-3);
     border-radius: 10px;
     font-size: 15px;
+    font-weight: 500;
+  }
+
+  .navItem.active {
+    font-weight: 700;
+  }
+
+  .navIcon {
+    inline-size: auto;
+    block-size: auto;
+  }
+
+  .navIcon::before {
+    display: none;
+  }
+
+  .navItem:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .navItem:focus-visible .navIcon {
+    outline: none;
   }
 
   .navItem::before {
+    display: block;
     inset-block: 12px;
     inset-inline-start: 0;
     inline-size: 3px;
-    block-size: auto;
-    border-radius: 3px;
-    transform: scaleY(0.4);
   }
 
   .navItem.active::before {
+    opacity: 1;
     transform: scaleY(1);
   }
 
