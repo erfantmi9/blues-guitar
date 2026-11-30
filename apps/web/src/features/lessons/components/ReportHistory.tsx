@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { Lesson, LessonReport } from "@bg/shared";
 import { Copy } from "lucide-react";
 import { Button } from "@/components/ui/Button";
@@ -8,11 +9,12 @@ import { RichText } from "./RichText";
 import { useCopyFeedback } from "./useCopyFeedback";
 import styles from "../lessons.module.css";
 
-export function ReportHistory({ lesson, reports }: { lesson: Lesson; reports: LessonReport[] }) {
+/** `title` replaces the default heading (the log page shows one history per lesson) */
+export function ReportHistory({ lesson, reports, title }: { lesson: Lesson; reports: LessonReport[]; title?: ReactNode }) {
   return (
     <Card>
       <h2 className={styles.cardTitle}>
-        تاریخچه‌ی گزارش‌ها {reports.length > 0 && <span className={styles.muted}>({faNum(reports.length)})</span>}
+        {title ?? "تاریخچه‌ی گزارش‌ها"} {reports.length > 0 && <span className={styles.muted}>({faNum(reports.length)})</span>}
       </h2>
       {reports.length === 0 ? (
         <p className={styles.muted}>هنوز گزارشی ثبت نشده.</p>

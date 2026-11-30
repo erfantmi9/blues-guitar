@@ -25,7 +25,7 @@ export function Layout() {
     <div className={styles.shell}>
       <header className={styles.header}>
         <Link to="/" className={styles.brand} aria-label={`${site.name}، خانه`}>
-          <Logo size={34} animate compact />
+          <Logo size={34} animate />
         </Link>
       </header>
 

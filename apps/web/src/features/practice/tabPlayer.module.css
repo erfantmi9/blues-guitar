@@ -13,6 +13,17 @@
   margin: 0;
 }
 
+.listHeading {
+  margin: var(--space-2) 0 0;
+  font-size: 1rem;
+  color: var(--muted);
+}
+
+/* Clear the sticky header when scrolled into view after choosing an exercise */
+.playerCard {
+  scroll-margin-block-start: 72px;
+}
+
 .list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));

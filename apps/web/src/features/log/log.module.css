@@ -16,3 +16,85 @@
   color: var(--accent-2-text);
   font-weight: 700;
 }
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+}
+
+.stat {
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.stat dt {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+.stat dd {
+  margin: 2px 0 0;
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--accent-text);
+}
+
+.statOf {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.list {
+  display: grid;
+  gap: var(--space-3);
+  margin-block-end: var(--space-3);
+}
+
+.lessonTitle {
+  color: inherit;
+  text-decoration: none;
+}
+
+.lessonTitle:hover {
+  color: var(--accent-text);
+}
+
+.empty {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+  margin-block-end: var(--space-3);
+}
+
+.emptyIcon {
+  color: var(--accent-text);
+}
+
+.emptyTitle {
+  margin: 0;
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.emptyText {
+  margin: 0;
+  color: var(--muted);
+}
+
+.emptyLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 44px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-weight: 700;
+  text-decoration: none;
+}

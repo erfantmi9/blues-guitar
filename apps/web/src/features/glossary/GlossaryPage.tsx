@@ -64,7 +64,7 @@ export function GlossaryPage() {
               <Link to={termHref(next)} className={styles.continue}>
                 <PlayCircle size={22} aria-hidden />
                 <span className={styles.continueText}>
-                  ادامه از جایی که بودی
+                  {progress.learned.length === 0 ? "از اولین اصطلاح شروع کن" : "ادامه از جایی که بودی"}
                   <span className={styles.continueSub}>
                     سطح {faNum(next.level)} · <RichText text={next.fa} />
                   </span>

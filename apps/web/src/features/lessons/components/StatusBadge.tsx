@@ -9,10 +9,12 @@ const config = {
   done: { label: "تمام‌شده", icon: Check },
 } satisfies Record<StageStatus, { label: string; icon: typeof Check }>;
 
-export function StatusBadge({ status }: { status: StageStatus }) {
-  const { label, icon: Icon } = config[status];
+/** notStarted: an open stage none of whose lessons has been started yet («شروع نشده», muted) */
+export function StatusBadge({ status, notStarted = false }: { status: StageStatus; notStarted?: boolean }) {
+  const { label: base, icon: Icon } = config[status];
+  const label = notStarted ? "شروع نشده" : base;
   return (
-    <span className={`${styles.badge} ${styles[`badge-${status}`]}`}>
+    <span className={`${styles.badge} ${notStarted ? "" : styles[`badge-${status}`]}`}>
       <Icon size={14} aria-hidden />
       {label}
     </span>

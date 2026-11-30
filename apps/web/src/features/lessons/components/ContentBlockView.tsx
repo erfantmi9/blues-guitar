@@ -4,10 +4,20 @@ import { AlertTriangle, ChevronLeft, Info, Lightbulb, PlayCircle } from "lucide-
 import { Fretboard } from "@/components/fretboard/Fretboard";
 import { RhythmGrid } from "@/features/practice/components/RhythmGrid";
 import { getRhythm } from "@/features/practice/content/rhythmPatterns";
+import { getExercise } from "@/features/practice/content";
 import { RichText } from "./RichText";
 import styles from "../lessons.module.css";
 
 const calloutIcon = { tip: Lightbulb, warning: AlertTriangle, note: Info } as const;
+
+/**
+ * Lesson text names exercises by id (e.g. «`s2-alt-picking`»). The source text stays as written;
+ * readers see the exercise title instead of a code-like id.
+ */
+const exerciseTitle = (token: string) => {
+  const ex = getExercise(token);
+  return ex ? <bdi dir="rtl" className={styles.exerciseName}>{ex.title}</bdi> : undefined;
+};
 
 function Item({ item }: { item: ListItem }) {
   if (typeof item === "string") return <RichText text={item} />;
@@ -27,7 +37,7 @@ export function ContentBlockView({ block }: { block: ContentBlock }) {
     case "paragraph":
       return (
         <p className={styles.paragraph}>
-          <RichText text={block.text} />
+          <RichText text={block.text} resolve={exerciseTitle} />
         </p>
       );
 
