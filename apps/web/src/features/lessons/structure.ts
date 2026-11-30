@@ -119,3 +119,15 @@ export function readiness(stages: readonly Stage[]) {
     comingSoon: stages.length - ready.length,
   };
 }
+
+/**
+ * Splits a track's stages for display: the trailing run of stages with no lessons (two or more)
+ * becomes `upcoming` (shown collapsed as a roadmap), so a track doesn't end in a long list of
+ * «به‌زودی» cards. A single empty stage, or one between ready stages, stays in place.
+ */
+export function splitUpcoming<T extends { lessons: readonly unknown[] }>(trackStages: readonly T[]): { shown: T[]; upcoming: T[] } {
+  let cut = trackStages.length;
+  while (cut > 0 && trackStages[cut - 1]!.lessons.length === 0) cut--;
+  if (trackStages.length - cut < 2) return { shown: [...trackStages], upcoming: [] };
+  return { shown: trackStages.slice(0, cut), upcoming: trackStages.slice(cut) };
+}

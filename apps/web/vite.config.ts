@@ -4,6 +4,7 @@ import { VitePWA } from "vite-plugin-pwa";
 import { site } from "./src/config/site";
 import { duplicateModuleProblems } from "./src/app/bundleGuard";
 import { NAVIGATE_FALLBACK_DENYLIST, PRECACHE_GLOBS, appVersion } from "./src/app/pwaConfig";
+import { siteUrlHeadTags } from "./src/app/siteTags";
 
 /**
  * Fails the build if a module is bundled twice (same file under ids differing in case, or a second
@@ -22,17 +23,12 @@ function noDuplicateModules(): Plugin {
   };
 }
 
-/** Adds <link rel="canonical"> and og:url only once site.siteUrl is set (no guessed address) */
+/** Adds canonical, og:url and the share image tags only once site.siteUrl is set (src/app/siteTags.ts) */
 function siteUrlTags(): Plugin {
   return {
     name: "site-url-tags",
     transformIndexHtml() {
-      if (!site.siteUrl) return [];
-      const url = `${site.siteUrl.replace(/\/+$/, "")}/`;
-      return [
-        { tag: "link", attrs: { rel: "canonical", href: url }, injectTo: "head" },
-        { tag: "meta", attrs: { property: "og:url", content: url }, injectTo: "head" },
-      ];
+      return siteUrlHeadTags(site.siteUrl).map((t) => ({ ...t, injectTo: "head" as const }));
     },
   };
 }

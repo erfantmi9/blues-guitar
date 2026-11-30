@@ -1,6 +1,6 @@
 import { Link } from "react-router";
 import type { Stage, StageStatus, Track } from "@bg/shared";
-import { BookOpen, CheckCircle2, ChevronLeft, Lightbulb, Sparkles } from "lucide-react";
+import { BookOpen, CheckCircle2, ChevronDown, ChevronLeft, Lightbulb, Map as MapIcon, Sparkles } from "lucide-react";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ProgressBar } from "@/features/glossary/components/ProgressBar";
 import { lessonStarted, nextRecommendedLesson } from "@/features/dashboard/home";
@@ -8,7 +8,7 @@ import { faNum, formatDuration } from "@/lib/format";
 import { useStorageRevision } from "@/lib/storage";
 import { lessons, recommendedOrder, stages, tracks } from "./content";
 import { computeStageStatuses, getLessonProgress, isLessonDone } from "./progress";
-import { stagesOfTrack, trackProgress } from "./structure";
+import { splitUpcoming, stagesOfTrack, trackProgress } from "./structure";
 import { RichText } from "./components/RichText";
 import { PathNeck } from "./components/PathNeck";
 import { StatusBadge } from "./components/StatusBadge";
@@ -62,6 +62,7 @@ export function PathPage() {
 
 function TrackSection({ track, statuses, nextId }: { track: Track; statuses: Map<string, StageStatus>; nextId?: string }) {
   const trackStages = stagesOfTrack(stages, track.id);
+  const { shown, upcoming } = splitUpcoming(trackStages);
   const { done, total } = trackProgress(stages, track.id, isLessonDone);
   const headingId = `track-${track.id}-title`;
 
@@ -85,9 +86,32 @@ function TrackSection({ track, statuses, nextId }: { track: Track; statuses: Map
       {track.id === "solo" && <PathNeck stages={trackStages} statuses={statuses} isLessonDone={isLessonDone} />}
 
       <ol className={styles.stageList}>
-        {trackStages.map((stage) => (
+        {shown.map((stage) => (
           <StageItem key={stage.id} stage={stage} status={statuses.get(stage.id) ?? "coming-soon"} nextId={nextId} />
         ))}
+        {upcoming.length > 0 && (
+          // Stages without lessons at the end of a track: one collapsed roadmap instead of a row of «به‌زودی» cards.
+          // The neck opens it when one of these stages is clicked.
+          <li className={styles.roadmapItem}>
+            <details className={styles.roadmap}>
+              <summary className={styles.roadmapSummary}>
+                <MapIcon size={18} aria-hidden />
+                <span className={styles.roadmapText}>
+                  {shown.length > 0
+                    ? `${faNum(upcoming.length)} مرحله‌ی بعدی در راه است`
+                    : `${faNum(upcoming.length)} مرحله در راه است`}
+                  <span className={styles.muted}>ببین چه چیزهایی یاد می‌گیری</span>
+                </span>
+                <ChevronDown size={18} aria-hidden className={styles.roadmapChevron} />
+              </summary>
+              <ol className={styles.roadmapList}>
+                {upcoming.map((stage) => (
+                  <StageItem key={stage.id} stage={stage} status={statuses.get(stage.id) ?? "coming-soon"} nextId={nextId} />
+                ))}
+              </ol>
+            </details>
+          </li>
+        )}
       </ol>
     </section>
   );

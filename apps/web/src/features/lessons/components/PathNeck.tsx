@@ -88,6 +88,9 @@ export function PathNeck({ stages, statuses, isLessonDone }: Props) {
               onClick={(e) => {
                 e.preventDefault();
                 const el = document.getElementById(stage.id);
+                // Upcoming stages live in a collapsed roadmap on /path: open it first
+                const roadmap = el?.closest("details");
+                if (roadmap) roadmap.open = true;
                 el?.scrollIntoView({ behavior: "smooth", block: "center" });
                 el?.focus({ preventScroll: true });
               }}

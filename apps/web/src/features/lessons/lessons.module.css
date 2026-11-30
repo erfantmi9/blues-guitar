@@ -153,6 +153,33 @@
   border-style: dashed;
 }
 
+/* Coming soon: one compact row (number, title, badge); the goal shows only in the roadmap */
+.stage[data-status="coming-soon"] {
+  padding: 10px var(--space);
+}
+
+.stage[data-status="coming-soon"] .stageHead {
+  align-items: center;
+}
+
+.stage[data-status="coming-soon"] .stageNum {
+  inline-size: 30px;
+  block-size: 30px;
+  font-size: var(--fs-sm);
+}
+
+.stage[data-status="coming-soon"] .stageText > :not(.stageTitle, .stageGoal) {
+  display: none;
+}
+
+.stageList > .stage[data-status="coming-soon"] .stageGoal {
+  display: none;
+}
+
+.stage[data-status="coming-soon"] .stageTitle {
+  font-size: 1rem;
+}
+
 .stage[data-status="coming-soon"] .stageText,
 .stage[data-status="locked"] .stageText {
   opacity: 0.65;
@@ -897,4 +924,91 @@ ol.list {
   line-height: 1.45;
   text-align: left;
   white-space: pre;
+}
+
+/* ===== Roadmap: upcoming stages at the end of a track (/path) ===== */
+
+.roadmapItem {
+  list-style: none;
+}
+
+.roadmap {
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius);
+}
+
+.roadmapSummary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-block-size: 56px;
+  padding: 10px var(--space);
+  cursor: pointer;
+  list-style: none;
+  color: var(--accent-text);
+}
+
+.roadmapSummary::-webkit-details-marker {
+  display: none;
+}
+
+.roadmapSummary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--radius);
+}
+
+.roadmapText {
+  flex: 1;
+  display: grid;
+  gap: 2px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.roadmapText .muted {
+  font-weight: 400;
+  font-size: var(--fs-sm);
+}
+
+.roadmapChevron {
+  flex: none;
+  transition: transform 200ms var(--ease-out);
+}
+
+.roadmap[open] .roadmapChevron {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .roadmapChevron {
+    transition: none;
+  }
+}
+
+.roadmapList {
+  list-style: none;
+  margin: 0;
+  padding: 0 var(--space-2) var(--space-2);
+  display: grid;
+  gap: 6px;
+}
+
+.roadmapList .stage {
+  border-style: solid;
+  border-color: var(--border);
+}
+
+/* A compact «به‌زودی» row keeps its badge on the same line, phone included */
+.stage[data-status="coming-soon"] .stageHead {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+.stage[data-status="coming-soon"] .stageHead > .badge {
+  grid-column: auto;
+}
+
+/* Inside the roadmap every stage is upcoming: the badge would only repeat the summary */
+.roadmapList .badge {
+  display: none;
 }
