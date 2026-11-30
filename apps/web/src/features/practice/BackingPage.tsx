@@ -145,6 +145,15 @@ function BackingPlayer({ track }: { track: (typeof backingTracks)[number] }) {
         aria-label="تمپو"
       />
 
+      {/* The scale to play sits right under the transport, before the mixer: it's what you look at while playing */}
+      <figure className={styles.figure}>
+        <Fretboard readOnly highlightedNotes={SHAPE} ariaLabel="A Minor Pentatonic پوزیشن ۱" />
+        <figcaption className={styles.caption}>
+          <bdi dir="ltr">A Minor Pentatonic</bdi> پوزیشن ۱. نقطه‌های قرمز ریشه (<bdi dir="ltr">A</bdi>) هستند؛ عدد هر
+          نقطه شماره‌ی انگشت است.
+        </figcaption>
+      </figure>
+
       <fieldset className={styles.mixer}>
         <legend className={styles.legend}>سازها</legend>
         {INSTRUMENTS.map((name) => {
@@ -189,13 +198,6 @@ function BackingPlayer({ track }: { track: (typeof backingTracks)[number] }) {
         شمارش ورودی (یک میزان های‌هت)
       </label>
 
-      <figure className={styles.figure}>
-        <Fretboard readOnly highlightedNotes={SHAPE} ariaLabel="A Minor Pentatonic پوزیشن ۱" />
-        <figcaption className={styles.caption}>
-          <bdi dir="ltr">A Minor Pentatonic</bdi> پوزیشن ۱. نقطه‌های قرمز ریشه (<bdi dir="ltr">A</bdi>) هستند؛ عدد هر
-          نقطه شماره‌ی انگشت است.
-        </figcaption>
-      </figure>
 
       <LatencySetting
         value={visualOffsetMs}

@@ -29,6 +29,7 @@ const lesson: Lesson = {
         },
         {
           type: "fretboard",
+          frets: 5,
           showNoteNames: true,
           highlightedNotes: [
             { string: 1, fret: 0 },
@@ -147,6 +148,7 @@ const lesson: Lesson = {
         },
         {
           type: "fretboard",
+          frets: 5,
           highlightedNotes: [
             { string: 1, fret: 1, label: "۱" },
             { string: 1, fret: 2, label: "۲" },

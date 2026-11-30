@@ -18,12 +18,22 @@
 
 /* English text inside Persian sentences */
 .latin {
-  font-family: var(--font-mono);
-  font-size: 0.92em;
+  /* Same family as the Persian text (Vazirmatn has Latin glyphs): English terms read as words,
+     not as code. Monospace stays for tab/pre blocks only. */
+  font-family: inherit;
   font-weight: 600;
-  padding-inline: 0.15em;
-  /* Long phrases (e.g. the mnemonic sentence) must wrap, or they widen the page on a phone */
-  overflow-wrap: anywhere;
+  padding-inline: 0.1em;
+  /* Long phrases (e.g. the mnemonic sentence) must wrap, or they widen the page on a phone;
+     break-word only breaks a word that can't fit a line on its own */
+  overflow-wrap: break-word;
+}
+
+:is(h1, h2, h3, h4, strong, b) .latin {
+  font-weight: inherit;
+}
+
+.exerciseName {
+  font-weight: 700;
 }
 
 /* "(`A7 D7 E7`)": parenthesis + English kept together on one line (RichText) */
@@ -148,15 +158,28 @@
   opacity: 0.65;
 }
 
-.stage[data-status="in-progress"] {
+.stage[data-status="in-progress"][data-started] {
   border-color: var(--accent);
 }
 
 .stageHead {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: start;
   gap: 12px;
+}
+
+/* Phone: the badge goes under the text instead of squeezing the title into a narrow column */
+@media (max-width: 560px) {
+  .stageHead {
+    grid-template-columns: auto minmax(0, 1fr);
+    row-gap: 8px;
+  }
+
+  .stageHead > .badge {
+    grid-column: 2;
+    justify-self: start;
+  }
 }
 
 .stageNum {
@@ -169,7 +192,7 @@
   font-weight: 700;
 }
 
-.stage[data-status="in-progress"] .stageNum {
+.stage[data-status="in-progress"][data-started] .stageNum {
   background: var(--accent);
   color: var(--accent-contrast);
 }
@@ -219,9 +242,28 @@
   outline: 1px solid var(--accent);
 }
 
-.lessonLinkText {
+.lessonLinkBody {
   flex: 1;
+  min-inline-size: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.lessonLinkText {
   font-weight: 600;
+}
+
+.lessonLinkMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  font-size: var(--fs-sm);
+}
+
+.chevron {
+  flex: none;
+  color: var(--muted);
 }
 
 .doneIcon {

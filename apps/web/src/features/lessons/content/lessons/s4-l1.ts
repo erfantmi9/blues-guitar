@@ -18,6 +18,11 @@ const lesson: Lesson = {
           type: "paragraph",
           text: "تیون کن. یک دور بالا و پایین `Minor Pentatonic` را در ۵۰ `BPM` بزن (تمرین «`s3-am-pent-up-down`»).",
         },
+        {
+          type: "link",
+          to: "/practice?exercise=s3-am-pent-up-down",
+          text: "این تمرین را متحرک ببین",
+        },
       ],
     },
 

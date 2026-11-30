@@ -12,6 +12,7 @@ export function ExercisesSection() {
   const { settings, select, stepBpm, resetBpm, setSound, setLoop, setVisualOffsetMs, stepVisualOffsetMs } = useExerciseSettings();
   const [params, setParams] = useSearchParams();
   const sectionRef = useRef<HTMLElement>(null);
+  const playerRef = useRef<HTMLDivElement>(null);
 
   const fromUrl = getExercise(params.get("exercise"));
   const selected = fromUrl ?? getExercise(settings.selectedId) ?? exercises[0];
@@ -24,9 +25,12 @@ export function ExercisesSection() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fromUrl?.id]);
 
+  // The player sits above the list: after a choice further down, bring it back into view
   const choose = (id: string) => {
     select(id);
     setParams({ exercise: id }, { replace: true });
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    requestAnimationFrame(() => playerRef.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }));
   };
 
   return (
@@ -53,26 +57,8 @@ export function ExercisesSection() {
         </Card>
       )}
 
-      <div className={styles.list} role="list">
-        {exercises.map((ex) => (
-          <button
-            key={ex.id}
-            type="button"
-            role="listitem"
-            className={styles.listItem}
-            aria-current={ex.id === selected?.id ? "true" : undefined}
-            onClick={() => choose(ex.id)}
-          >
-            <span className={styles.listTitle}>{ex.title}</span>
-            <span className={styles.listMeta}>
-              {faNum(ex.bars)} میزان · {faNum(ex.bpmDefault)} <bdi dir="ltr">BPM</bdi>
-            </span>
-          </button>
-        ))}
-      </div>
-
       {selected ? (
-        <Card>
+        <Card ref={playerRef} className={styles.playerCard}>
           <TabPlayer
             key={selected.id}
             exercise={selected}
@@ -91,6 +77,25 @@ export function ExercisesSection() {
       ) : (
         <Card>هنوز تمرینی وجود ندارد.</Card>
       )}
+      <h3 className={styles.listHeading}>همه‌ی تمرین‌ها</h3>
+      <div className={styles.list} role="list">
+        {exercises.map((ex) => (
+          <button
+            key={ex.id}
+            type="button"
+            role="listitem"
+            className={styles.listItem}
+            aria-current={ex.id === selected?.id ? "true" : undefined}
+            onClick={() => choose(ex.id)}
+          >
+            <span className={styles.listTitle}>{ex.title}</span>
+            <span className={styles.listMeta}>
+              {faNum(ex.bars)} میزان · {faNum(ex.bpmDefault)} <bdi dir="ltr">BPM</bdi>
+            </span>
+          </button>
+        ))}
+      </div>
+
     </section>
   );
 }

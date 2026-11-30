@@ -3,11 +3,11 @@ import type { Stage, StageStatus, Track } from "@bg/shared";
 import { BookOpen, CheckCircle2, ChevronLeft, Lightbulb, Sparkles } from "lucide-react";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ProgressBar } from "@/features/glossary/components/ProgressBar";
-import { nextRecommendedLesson } from "@/features/dashboard/home";
+import { lessonStarted, nextRecommendedLesson } from "@/features/dashboard/home";
 import { faNum, formatDuration } from "@/lib/format";
 import { useStorageRevision } from "@/lib/storage";
 import { lessons, recommendedOrder, stages, tracks } from "./content";
-import { computeStageStatuses, isLessonDone } from "./progress";
+import { computeStageStatuses, getLessonProgress, isLessonDone } from "./progress";
 import { stagesOfTrack, trackProgress } from "./structure";
 import { RichText } from "./components/RichText";
 import { PathNeck } from "./components/PathNeck";
@@ -95,9 +95,11 @@ function TrackSection({ track, statuses, nextId }: { track: Track; statuses: Map
 
 function StageItem({ stage, status, nextId }: { stage: Stage; status: StageStatus; nextId?: string }) {
   const open = status === "in-progress" || status === "done";
+  // "in-progress" means "has lessons, not all done"; until one is started it reads «شروع نشده»
+  const started = stage.lessons.some((l) => lessonStarted(getLessonProgress(l.id)));
   return (
     // id = stage id: existing stages keep their old "#stage-N" anchors
-    <li id={stage.id} tabIndex={-1} className={styles.stage} data-status={status}>
+    <li id={stage.id} tabIndex={-1} className={styles.stage} data-status={status} data-started={started || undefined}>
       <div className={styles.stageHead}>
         <span className={styles.stageNum}>{faNum(stage.position)}</span>
         <div className={styles.stageText}>
@@ -111,7 +113,7 @@ function StageItem({ stage, status, nextId }: { stage: Stage; status: StageStatu
             <span className={styles.muted}>حدود {faNum(stage.estimatedSessions)} جلسه</span>
           )}
         </div>
-        <StatusBadge status={status} />
+        <StatusBadge status={status} notStarted={status === "in-progress" && !started} />
       </div>
 
       {open && stage.lessons.length > 0 && (
@@ -120,17 +122,21 @@ function StageItem({ stage, status, nextId }: { stage: Stage; status: StageStatu
             <li key={lesson.id}>
               <Link to={`/lesson/${lesson.id}`} className={styles.lessonLink} data-next={lesson.id === nextId || undefined}>
                 {isLessonDone(lesson.id) && <CheckCircle2 size={18} className={styles.doneIcon} aria-label="تمام‌شده" />}
-                <span className={styles.lessonLinkText}>
-                  جلسه‌ی {faNum(lesson.session)}: <RichText text={lesson.title} />
-                </span>
-                {lesson.id === nextId && (
-                  <span className={styles.nextTag}>
-                    <Sparkles size={14} aria-hidden />
-                    پیشنهاد بعدی
+                <span className={styles.lessonLinkBody}>
+                  <span className={styles.lessonLinkText}>
+                    جلسه‌ی {faNum(lesson.session)}: <RichText text={lesson.title} />
                   </span>
-                )}
-                <span className={styles.muted}>{formatDuration(lesson.duration)}</span>
-                <ChevronLeft size={18} aria-hidden />
+                  <span className={styles.lessonLinkMeta}>
+                    {lesson.id === nextId && (
+                      <span className={styles.nextTag}>
+                        <Sparkles size={14} aria-hidden />
+                        پیشنهاد بعدی
+                      </span>
+                    )}
+                    <span className={styles.muted}>{formatDuration(lesson.duration)}</span>
+                  </span>
+                </span>
+                <ChevronLeft size={18} aria-hidden className={styles.chevron} />
               </Link>
             </li>
           ))}

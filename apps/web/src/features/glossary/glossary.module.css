@@ -467,7 +467,7 @@ a.stepCard:focus-visible {
 }
 
 .en {
-  font-family: var(--font-mono);
+  font-family: var(--font);
   font-weight: 800;
   font-size: var(--fs-md);
 }

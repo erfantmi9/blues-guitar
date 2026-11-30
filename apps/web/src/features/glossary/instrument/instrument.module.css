@@ -491,7 +491,7 @@
 
 .listEn {
   color: var(--muted);
-  font-family: var(--font-mono);
+  font-family: var(--font);
   font-size: var(--fs-xs);
 }
 

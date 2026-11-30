@@ -7,10 +7,10 @@
 - Home (`features/dashboard`): logic in `home.ts` (tested). New user = no lesson started (ticked criterion, report, non-empty draft or completion) and no glossary term learned; practice settings don't count. Otherwise: continue the first unfinished lesson in `recommendedOrder` (card shows its track label and a «مسیر دیگری انتخاب کن» link to `/path`), routine built from its Sections (rows link only to `/practice` or `/backing`), stats from stored data only (no streaks or BPM records).
 
 ## Brand
-- Name in `config/site.ts` (`site.name`). Inside Persian text use `<BrandName />` (`components/brand/Logo.tsx`): a `bdi dir="ltr"` in the body font, not the mono font of backtick spans (so not `` `Glowfret` `` in RichText).
+- Name in `config/site.ts` (`site.name`). Inside Persian text use `<BrandName />` (`components/brand/Logo.tsx`): a `bdi dir="ltr"` in the body font (not `` `Glowfret` `` in RichText).
 - Tokens (same in both themes) in `global.css`: `--brand-amber` #e8872b, `--brand-ink` #14110f, `--brand-cream` #ede3d3.
 - Mark geometry (viewBox 120, draw order = array order) is data in `components/brand/markGeometry.ts`: `MARK_FULL` (tile, nut, 3 strings, 3 frets, ring, note) and `MARK_COMPACT` (2 strings, 2 frets, bigger note; used automatically at size ≤ 32). `LogoMark` renders it with `var(--brand-*)`; `Logo` = mark + wordmark «Glow» (`--text`) «fret» (`--accent-text`), Vazirmatn Variable weight 600, gap 0.5em; `variant="mark"` keeps the name for screen readers; `compact` hides the wordmark under 480 px. `animate`: the ring brightens once (opacity 0.3 → 0.6 → 0.3), off with reduced-motion.
-- Full logo: header (wordmark hidden on phones), new-user home hero, /about, 404, footer. Mark only: error page, returning-user home cards.
+- Full logo: header (wordmark shown on phones too, since the header holds nothing else), new-user home hero, /about, 404, footer. Mark only: error page, returning-user home cards.
 - Static icons are generated from the same data with colors read from the tokens (`markSvg` + `brandColorsFromCss`): `public/favicon.svg` (compact), `icons/favicon-32.png` (compact), `icon-192/512.png` (full, rounded tile, transparent corners), `icon-maskable-512.png` (square tile, content scaled to 66 %), `apple-touch-icon.png` 180 (square tile). There is no generator in the repo (rendered with headless Chrome from a throwaway script); `src/app/brand.test.ts` fails if favicon.svg no longer matches the geometry, so regenerate the icons when the mark changes. At 16 px the frets of the compact mark blur.
 - `src/app/brand.test.ts` also fails if the old name appears in src, public or index.html (tests excepted), and pins manifest `id`/`scope`/`start_url` = "/" (installed apps update in place).
 
@@ -33,7 +33,9 @@
 - **Lesson checks** (`structure.ts` `lessonContentProblems` + `durationMismatch`, run in dev and in `order.test.ts`): links to `/practice?exercise=` / `?pattern=` and `rhythm` blocks must point to existing ids; sections must add up exactly to the lesson duration. Legacy exceptions, reported not edited: s1-l1 (35-40 vs 30-40), s3-l1 (35-38 vs 35-40), s4-l1 (38 vs 35-40).
 - **Note names:** logic uses `#` (`NoteName`); every display uses `displayNoteName()` (♯). Note tables, pre blocks and fretboards in lessons are built from `noteAt` (`features/lessons/content/noteBlocks.ts`), never typed by hand.
 - **Fretboard:** `fretCount` (default 12, unchanged 900-wide geometry). ≤ 7 frets = compact canvas, fits a phone without scrolling (e.g. `fretCount={5}`). `quiz` mode: labels say only «سیم n، فرت f», every cell is a focusable button, clicks never reveal names.
-- **`/path`:** jump links to the three tracks (with progress), then one section per track with a progress bar (finished / existing lessons). `PathNeck` is drawn for the solo track only (also on home).
+- **`/path`:** jump links to the three tracks (with progress), then one section per track with a progress bar (finished / existing lessons). `PathNeck` is drawn for the solo track only (also on home). An open stage none of whose lessons is started shows «شروع نشده» (muted, no accent border); on phones the badge sits under the text.
+- **`/log` («گزارش‌ها»):** every saved lesson report, grouped by lesson (read from the lesson progress keys; nothing new stored), plus counts and an empty state linking to the next lesson.
+- **`/fretboard`:** views «آزاد», «نت‌های بدون دیز» (frets 0-12, A as root) and «پنتاتونیک» (`A_MINOR_PENTATONIC_POS1`).
 - **Content:** each lesson, tab exercise and backing track is its own file, registered automatically with `import.meta.glob`:
   - lessons: `apps/web/src/features/lessons/content/lessons/`
   - tab exercises: `apps/web/src/features/practice/content/exercises/`
@@ -43,7 +45,8 @@
 - **Storage:** only through `apps/web/src/lib/storage` (`defineKey` with a schema `version`, `useStoredValue`). Never use `localStorage` directly.
 - **Design tokens:** only in `apps/web/src/styles/global.css` (dark and light themes). No hard-coded colors in components.
 - **Animation:** new animations use only `transform`/`opacity` and respect `prefers-reduced-motion`. (Some existing CSS also transitions color/background/border.)
-- **Direction:** the page is RTL, but the Fretboard, Tab and every music display use `dir="ltr"`. English inside Persian text goes between backticks (rendered as LTR `bdi`).
+- **Direction:** the page is RTL, but the Fretboard, Tab and every music display use `dir="ltr"`. English inside Persian text goes between backticks (rendered as LTR `bdi` in the body font; monospace is only for tab/pre blocks).
+- **RichText display rules** (`features/lessons/components/RichText.tsx`): ASCII digits in the Persian (non-backtick) parts are shown as Persian digits; lesson paragraphs pass `resolve` so a backtick span that is an exercise id (e.g. «`s2-alt-picking`») shows the exercise title. Source text stays as the teacher wrote it.
 
 ## Glossary and concepts
 - `/glossary` is an 8-level learning path (ids 0–7) (not alphabetical): `content/glossary/levels.ts`, `terms-l<N>.ts` and `quiz-l<N>.ts` (file order = teaching order); validated in `lib/content/reference.ts` (unique ids, prerequisites earlier and acyclic, `related` mutual, `meetAt.lessonId` exists, valid `correctIndex`). Levels 3–7 are "به‌زودی" (7 = «آکوردها»); nothing is locked.
