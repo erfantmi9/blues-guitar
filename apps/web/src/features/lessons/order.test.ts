@@ -8,7 +8,7 @@ import { recommendedOrder } from "./content/order";
 import { stageMetas } from "./content/stages";
 import { tracks } from "./content/tracks";
 import { chromaticFromA } from "./content/noteBlocks";
-import { buildStages, durationMismatch, lessonContentProblems, readiness, sectionDurationTotal, stagesOfTrack, trackProgress, validateStructure } from "./structure";
+import { buildStages, durationMismatch, lessonContentProblems, readiness, sectionDurationTotal, splitUpcoming, stagesOfTrack, trackProgress, validateStructure } from "./structure";
 
 // Same files import.meta.glob registers (content/lessons/*.ts)
 const dir = join(dirname(fileURLToPath(import.meta.url)), "content/lessons");
@@ -167,5 +167,26 @@ describe("lesson content", () => {
     const r = readiness(stages);
     assert.equal(r.lessonCount, lessons.length);
     assert.equal(r.readyStages.length + r.comingSoon, r.totalStages);
+  });
+});
+
+describe("splitUpcoming (roadmap on /path)", () => {
+  const st = (n: number) => ({ lessons: Array.from({ length: n }) });
+  it("collapses a trailing run of two or more empty stages", () => {
+    const r = splitUpcoming([st(1), st(0), st(2), st(0), st(0)]);
+    assert.equal(r.shown.length, 3);
+    assert.equal(r.upcoming.length, 2);
+  });
+  it("keeps a single trailing empty stage and empty stages in the middle", () => {
+    assert.equal(splitUpcoming([st(1), st(0), st(1), st(0)]).upcoming.length, 0);
+  });
+  it("a track with no lessons is all upcoming", () => {
+    const r = splitUpcoming([st(0), st(0), st(0)]);
+    assert.equal(r.shown.length, 0);
+    assert.equal(r.upcoming.length, 3);
+  });
+  it("real tracks: solo and chords end in a roadmap, foundation keeps its empty middle stage", () => {
+    assert.ok(splitUpcoming(stagesOfTrack(stages, "solo")).upcoming.length >= 2);
+    assert.equal(splitUpcoming(stagesOfTrack(stages, "chords")).shown.length, 0);
   });
 });
