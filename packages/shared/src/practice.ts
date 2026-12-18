@@ -2,6 +2,15 @@ import type { StringNumber } from "./music";
 
 export type Finger = 1 | 2 | 3 | 4;
 
+/** Bend size in whole steps (tab labels): 0.25 = ¼ (blues curl), 0.5 = ½, 1 = full, 1.5 = 1½ */
+export type BendSteps = 0.25 | 0.5 | 1 | 1.5;
+
+export type TabBend = {
+  steps: BendSteps;
+  /** Let the string back down to the fretted pitch before the note ends (bend and release) */
+  release?: boolean;
+};
+
 export type TabNote = {
   /** Start position in beats from the beginning of the exercise (0-based); may be fractional, e.g. 1.5 */
   beat: number;
@@ -11,6 +20,10 @@ export type TabNote = {
   /** Left-hand finger; omit for open strings */
   finger?: Finger;
   durationBeats: number;
+  /** Picked at `fret`, then bent up (the tab shows `fret` with an arrow) */
+  bend?: TabBend;
+  /** Vibrato over the note (after the bend, if both) */
+  vibrato?: boolean;
 };
 
 export type TabExercise = {

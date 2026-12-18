@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import type { TabExercise } from "@bg/shared";
 import { playPluck } from "@/lib/audio/pluck";
 import { frequencyAt } from "@/lib/music";
-import { exerciseLengthBeats, notesStartingAt, requiredSubdivisions, type PlayConfig } from "@/lib/practice";
+import { exerciseLengthBeats, notesStartingAt, pitchPlan, requiredSubdivisions, type PlayConfig } from "@/lib/practice";
 import { usePlayerEngine } from "./usePlayerEngine";
 
 export type { PlayerView } from "./usePlayerEngine";
@@ -33,7 +33,11 @@ export function useTabPlayer(exercise: TabExercise, { bpm, sound, loop, visualOf
       if (!sound) return;
       for (const n of notesStartingAt(exercise.notes, pos.beatPos)) {
         const length = n.durationBeats * e.secondsPerTick * config.subdivisions;
-        playPluck(frequencyAt(n.string, n.fret), { at: e.time, duration: Math.min(Math.max(length * 1.3, 0.4), 2) });
+        playPluck(frequencyAt(n.string, n.fret), {
+          at: e.time,
+          duration: Math.min(Math.max(length * 1.3, 0.4), 2),
+          pitch: n.bend || n.vibrato ? pitchPlan(n, length) : undefined,
+        });
       }
     },
   });

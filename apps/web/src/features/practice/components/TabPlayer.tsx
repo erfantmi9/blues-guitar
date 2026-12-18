@@ -8,7 +8,7 @@ import { VISUAL_OFFSET_LIMIT } from "../exerciseSettings";
 import { faNum } from "@/lib/format";
 import { usePrefersReducedMotion } from "@/lib/hooks/usePrefersReducedMotion";
 import { displayNoteName, noteAt } from "@/lib/music";
-import { activeNotesAt, neighborsAt } from "@/lib/practice";
+import { activeNotesAt, bendSemitones, neighborsAt } from "@/lib/practice";
 import { useTabPlayer, type PlayerView } from "../useTabPlayer";
 import { BpmControl } from "./BpmControl";
 import { TabStaff } from "./TabStaff";
@@ -29,6 +29,14 @@ type Props = {
   /** Relative change (±10ms) */
   onVisualOffsetStep: (delta: number) => void;
 };
+
+/** Note name only (e.g. G), no octave; a bend also names where it goes (G→A), a ¼ bend just points up (G↗) */
+function noteLabel(n: TabNote): string {
+  const name = displayNoteName(noteAt(n.string, n.fret));
+  if (!n.bend) return name;
+  const semis = bendSemitones(n.bend.steps);
+  return Number.isInteger(semis) ? `${name}→${displayNoteName(noteAt(n.string, n.fret + semis))}` : `${name}↗`;
+}
 
 /** Fretboard dots: current note (bright, with finger number), next note (preview), previous note (faded) */
 function fretboardNotes(exercise: TabExercise, view: PlayerView, loop: boolean): HighlightedNote[] {
@@ -67,13 +75,7 @@ export function TabPlayer({
   const reducedMotion = usePrefersReducedMotion();
   const { playing, view, config, toggle, stoppedByHidden } = useTabPlayer(exercise, { bpm, sound, loop, visualOffsetMs });
   const highlighted = useMemo(() => fretboardNotes(exercise, view, loop), [exercise, view, loop]);
-  // Note name only (e.g. G), no octave
-  const currentNames =
-    view.phase === "play"
-      ? activeNotesAt(exercise.notes, view.beatPos)
-          .map((n) => displayNoteName(noteAt(n.string, n.fret)))
-          .join(" ")
-      : "";
+  const currentNames = view.phase === "play" ? activeNotesAt(exercise.notes, view.beatPos).map(noteLabel).join(" ") : "";
 
   return (
     <div className={styles.player}>
