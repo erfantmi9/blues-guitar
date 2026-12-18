@@ -1,6 +1,14 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
+  "git": {
+    "deploymentEnabled": {
+      "*": false,
+      "**": false,
+      "main": true
+    }
+  },
+  "ignoreCommand": "if [ \"$VERCEL_GIT_COMMIT_REF\" = \"main\" ]; then exit 1; else exit 0; fi",
   "installCommand": "npm ci --workspace apps/web --workspace packages/shared --include-workspace-root",
   "buildCommand": "npm run build --workspace apps/web",
   "outputDirectory": "apps/web/dist",

@@ -18,7 +18,9 @@
 - `apps/web`: Vite + React + TypeScript + React Router. The site.
 - `apps/api`: Hono. Not used yet.
 - `packages/shared`: shared types (lessons, music, tab exercises, backing tracks).
-- Only `apps/web` and `packages/shared` are installed and deployed on Vercel (`vercel.json`; `.vercelignore` excludes `apps/api`).
+- Only `apps/web` and `packages/shared` are installed and deployed on Vercel (`vercel.json`).
+- **Vercel deploys `main` only:** `git.deploymentEnabled` (`"*"`/`"**": false`, `"main": true`; `**` because `*` doesn't match branch names with `/`), plus `ignoreCommand` that skips any build whose `VERCEL_GIT_COMMIT_REF` isn't `main` (also skips CLI deploys without git metadata). Other branches and PRs get no preview.
+- **`.vercelignore` is an allowlist:** only root `package.json`, `package-lock.json`, `tsconfig.base.json`, `vercel.json`, `apps/web` and `packages/shared` are uploaded, without tests, `*.md` and `.env*`. A new root file the build needs must be added there. Check: copy only `git ls-files` minus `git ls-files -c -i --exclude-from=.vercelignore` into an empty folder and run the install and build commands from `vercel.json` (done 2026-12-18: 219 of 253 files, build OK).
 
 ## Commands
 - `npm run dev` (web + api; `npm run dev:web` for the site only)
