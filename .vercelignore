@@ -1,6 +1,19 @@
-# Only the static site (apps/web) is deployed; the API and its secrets must not be uploaded
-apps/api
-.env
-.env.*
+# Vercel builds only the static site (apps/web + packages/shared; see vercel.json).
+# Allowlist: ignore everything, then let in only what `npm ci` and the build need.
+# The API (apps/api) and any secrets are never uploaded.
+/*
+!/package.json
+!/package-lock.json
+!/tsconfig.base.json
+!/vercel.json
+!/apps
+!/packages
+/apps/*
+!/apps/web
+
+# Not used by the build (tests are excluded from apps/web/tsconfig.json)
+**/*.test.ts
+/apps/web/tsconfig.test.json
+**/*.md
 **/.env
 **/.env.*
