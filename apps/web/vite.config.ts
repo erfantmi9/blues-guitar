@@ -3,7 +3,8 @@ import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
 import { site } from "./src/config/site";
 import { duplicateModuleProblems } from "./src/app/bundleGuard";
-import { NAVIGATE_FALLBACK_DENYLIST, PRECACHE_GLOBS, appVersion } from "./src/app/pwaConfig";
+import { NAVIGATE_FALLBACK_DENYLIST, PRECACHE_GLOBS, PRECACHE_IGNORES, appVersion } from "./src/app/pwaConfig";
+import { siteHeadTags } from "./src/app/siteTags";
 
 /**
  * Fails the build if a module is bundled twice (same file under ids differing in case, or a second
@@ -22,17 +23,16 @@ function noDuplicateModules(): Plugin {
   };
 }
 
-/** Adds <link rel="canonical"> and og:url only once site.siteUrl is set (no guessed address) */
+/**
+ * canonical + og:url once site.siteUrl is set (no guessed address); og:image (absolute, needed by link-preview
+ * crawlers) from siteUrl or Vercel's production domain. Logic in src/app/siteTags.ts.
+ */
 function siteUrlTags(): Plugin {
   return {
     name: "site-url-tags",
     transformIndexHtml() {
-      if (!site.siteUrl) return [];
-      const url = `${site.siteUrl.replace(/\/+$/, "")}/`;
-      return [
-        { tag: "link", attrs: { rel: "canonical", href: url }, injectTo: "head" },
-        { tag: "meta", attrs: { property: "og:url", content: url }, injectTo: "head" },
-      ];
+      const alt = `${site.name} · ${site.tagline}`;
+      return siteHeadTags(site.siteUrl, process.env.VERCEL_PROJECT_PRODUCTION_URL, alt).map((t) => ({ ...t, injectTo: "head" as const }));
     },
   };
 }
@@ -54,6 +54,7 @@ export default defineConfig({
       devOptions: { enabled: false },
       workbox: {
         globPatterns: PRECACHE_GLOBS,
+        globIgnores: PRECACHE_IGNORES,
         navigateFallback: "index.html",
         navigateFallbackDenylist: NAVIGATE_FALLBACK_DENYLIST,
         cleanupOutdatedCaches: true,

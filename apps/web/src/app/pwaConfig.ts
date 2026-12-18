@@ -15,5 +15,8 @@ export const usesAppShell = (pathname: string) => !NAVIGATE_FALLBACK_DENYLIST.so
 /** Files precached for offline use: the whole build (code, styles, fonts, icons, the page, the manifest) */
 export const PRECACHE_GLOBS = ["**/*.{js,css,html,svg,png,ico,woff,woff2,webmanifest,txt}"];
 
+/** Not precached: the link-preview image is fetched by crawlers only, never by the app */
+export const PRECACHE_IGNORES = ["**/node_modules/**/*", "og-image.png"];
+
 /** Version shown in settings: the first 7 characters of the deployed commit, or "dev" for local builds */
 export const appVersion = (commitSha: string | undefined) => (commitSha && commitSha.trim() ? commitSha.trim().slice(0, 7) : "dev");
