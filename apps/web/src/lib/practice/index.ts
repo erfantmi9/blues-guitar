@@ -7,6 +7,9 @@
  * by construction.
  */
 import type { TabExercise, TabNote } from "@bg/shared";
+import { articulationProblems } from "./articulation";
+
+export * from "./articulation";
 
 const EPS = 1e-9;
 const isWhole = (n: number) => Math.abs(n - Math.round(n)) < EPS;
@@ -52,6 +55,7 @@ export function validateExercise(ex: TabExercise): string[] {
     else if (n.beat + n.durationBeats > total + EPS) p.push(`${at(n, i)}: extends past the end of the exercise`);
     if (n.finger !== undefined && ![1, 2, 3, 4].includes(n.finger)) p.push(`${at(n, i)}: finger must be 1 to 4`);
     if (n.finger !== undefined && n.fret === 0) p.push(`${at(n, i)}: open string must not have a finger`);
+    for (const problem of articulationProblems(n)) p.push(`${at(n, i)}: ${problem}`);
   });
 
   // Overlap on one string: one string can't play two notes at once

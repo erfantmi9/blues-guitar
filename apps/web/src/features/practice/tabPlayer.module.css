@@ -194,6 +194,44 @@
   fill: var(--accent-contrast);
 }
 
+/* Bend arrow (up, and down for a release) and vibrato line next to a note; they don't scale with the box */
+.articulation {
+  transition: opacity 0.2s;
+}
+
+.bendLine,
+.vibrato {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.bendHead {
+  fill: var(--text);
+}
+
+.note .bendLabel {
+  fill: var(--text);
+  font-family: var(--font);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.note[data-state="past"] .articulation {
+  opacity: 0.35;
+}
+
+.note[data-state="active"] .bendLine,
+.note[data-state="active"] .vibrato {
+  stroke: var(--accent-text);
+}
+
+.note[data-state="active"] .bendHead,
+.note[data-state="active"] .bendLabel {
+  fill: var(--accent-text);
+}
+
 .playhead {
   opacity: 0;
   pointer-events: none;
