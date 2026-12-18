@@ -57,6 +57,11 @@
 - **Note finder** (`features/practice/noteFinder/`): modes name→place, place→name, with your own guitar; frets 0-5, string filter, naturals only (default), 10/20 questions, no timer, no immediate repeat. Pure logic in `logic.ts` (tested). Settings + best accuracy per mode in `practice:notes` v1 (backed up). Sound only via `playPluck` after an answer; `stopActiveMetronome()` first. No microphone.
 - **Rhythm patterns** (`RhythmPattern` in shared): whole slots only (`hits` = slot indexes, `slotsPerBeat` 1-4). Logic/validation/labels in `lib/practice/rhythm.ts` (tested). `RhythmPlayer` and `TabPlayer` share `usePlayerEngine.ts` (metronome scheduler, count-in, loop, stop on hidden, wake lock) and `BpmControl`; hits use `lib/audio/hit.ts`, clicks stay on whole beats. Settings in `practice:rhythm` v1 (backed up); the display-delay setting is shared with the tab player. Lesson block `{ type: "rhythm", patternId }` draws the static grid.
 
+## Backing tracks (`/backing`)
+- `?track=<id>` (from lessons; `backingHref()`) wins, then the last track chosen (`practice:backing` v1 `selectedId`, optional, backed up), then the first in the list. Unknown ids fall through, never an error. Logic in `features/practice/backingSelect.ts` (tested).
+- List order: `BACKING_ORDER` in `backingSelect.ts`; unlisted ids go last by id. The list (chords · bars · BPM) shows only with more than one track; changing track remounts the player, which stops playback.
+- Lesson links to `/backing?track=` must name an existing track (`lessonContentProblems`, `backingIds`). s4-l1 links to `a7-shuffle-vamp` explicitly, so a remembered track never changes what the lesson opens.
+
 ## String direction (intentional)
 - Tab: string 1 (thinnest, `e`) on the top line (`TabStaff.tsx`).
 - Fretboard: string 1 at the bottom, as a guitarist sees the neck (`components/fretboard/geometry.ts`).
@@ -83,7 +88,7 @@ Lesson and exercise content comes from the user's teacher. Enter the text **exac
 
 ## Known limitations
 - `tsx` (used by `npm test`) is only declared in `apps/api`; it resolves through workspace hoisting.
-- The backing track page shows only the first track (`backingTracks[0]`), with no selector.
+- Only one backing track exists (`a7-shuffle-vamp`), so the track list on `/backing` is not shown yet. The fretboard shape on that page is always `A Minor Pentatonic` position 1, whatever the track's key.
 - Stage status "locked" and the metronome's `setClick` are not used anywhere.
 - **npm on Windows: drive-letter case.** From a cwd spelled `c:\…` (as VS Code opens the folder), `npm install` / `npm ls` crash inside Arborist ("reading 'location'" / "'edgesOut'"); from `C:\…` the same commands work. Run npm from an uppercase-drive shell (PowerShell `Set-Location C:\...` normalises it). Not a project bug; the build itself is guarded (see below).
 - The rhythm grid scrolls sideways for wide patterns on a phone (16 sixteenths per bar don't fit 390 px); it follows the current slot while playing.

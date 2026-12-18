@@ -2,6 +2,7 @@
  * Tracks → stages → lessons. Pure (no import.meta, React or storage), so it is unit-tested.
  */
 import type { Duration, Lesson, Stage, StageMeta, Track, TrackId } from "@bg/shared";
+import { backingTrackIdOf } from "@/features/practice/backingSelect";
 
 /**
  * Stages grouped by track (track display order, then file order within the track),
@@ -77,10 +78,10 @@ export function durationMismatch(lesson: Lesson): string | null {
     : `${lesson.id}: sections add up to ${sum.min}-${sum.max} min, lesson says ${declared.min}-${declared.max}`;
 }
 
-/** Ids a lesson may refer to: tab exercises (?exercise=) and rhythm patterns (rhythm block, ?pattern=) */
-export type ContentRefs = { exerciseIds: ReadonlySet<string>; rhythmIds: ReadonlySet<string> };
+/** Ids a lesson may refer to: tab exercises (?exercise=), rhythm patterns (rhythm block, ?pattern=) and backing tracks (/backing?track=) */
+export type ContentRefs = { exerciseIds: ReadonlySet<string>; rhythmIds: ReadonlySet<string>; backingIds: ReadonlySet<string> };
 
-/** Mistakes inside lessons (empty = fine): criteria, fretboard ranges, and references to exercises / patterns */
+/** Mistakes inside lessons (empty = fine): criteria, fretboard ranges, and references to exercises / patterns / backing tracks */
 export function lessonContentProblems(lessons: readonly Lesson[], refs: ContentRefs): string[] {
   const p: string[] = [];
   for (const l of lessons) {
@@ -102,6 +103,10 @@ export function lessonContentProblems(lessons: readonly Lesson[], refs: ContentR
           const pat = q.get("pattern");
           if (ex !== null && !refs.exerciseIds.has(ex)) p.push(`${at}: link to unknown exercise "${ex}"`);
           if (pat !== null && !refs.rhythmIds.has(pat)) p.push(`${at}: link to unknown rhythm pattern "${pat}"`);
+        }
+        if (b.type === "link") {
+          const track = backingTrackIdOf(b.to);
+          if (track !== null && !refs.backingIds.has(track)) p.push(`${at}: link to unknown backing track "${track}"`);
         }
       }
     }

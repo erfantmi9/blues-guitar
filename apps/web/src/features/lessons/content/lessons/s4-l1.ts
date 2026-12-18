@@ -48,7 +48,7 @@ const lesson: Lesson = {
           type: "paragraph",
           text: "`Backing Track` را در ۶۰ `BPM` پخش کن و گیتار را نزن. فقط پا بزن و ضرب‌ها را بشمار. ضرب ۱ هر میزان را پیدا کن: صدای بم‌تر طبل (`Kick`) و شروع نت باس. ۴ میزان را بشمار و دوباره از ۱ شروع کن. صدای `Snare` روی ضرب ۲ و ۴ است.",
         },
-        { type: "link", to: "/backing", text: "`Backing Track` را باز کن" },
+        { type: "link", to: "/backing?track=a7-shuffle-vamp", text: "`Backing Track` را باز کن" },
         {
           type: "callout",
           variant: "tip",
@@ -67,7 +67,7 @@ const lesson: Lesson = {
           type: "paragraph",
           text: "تمرین «`s4-root-per-bar`» را در `Tab` متحرک ببین و بزن: ریشه (`A`) را فقط روی ضرب ۱ هر میزان بزن و بگذار تا آخر میزان بخواند. بعد همین را روی `Backing Track` بزن (۶۰ `BPM`). در این تمرین هدف زدن نت زیاد نیست؛ هدف «جا انداختن نت روی ضرب ۱» است.",
         },
-        { type: "link", to: "/backing", text: "`Backing Track` را باز کن" },
+        { type: "link", to: "/backing?track=a7-shuffle-vamp", text: "`Backing Track` را باز کن" },
         {
           type: "callout",
           variant: "tip",
@@ -125,7 +125,7 @@ const lesson: Lesson = {
             "کمتر بزن؛ سکوت هم بخشی از موسیقی است.",
           ],
         },
-        { type: "link", to: "/backing", text: "`Backing Track` را باز کن" },
+        { type: "link", to: "/backing?track=a7-shuffle-vamp", text: "`Backing Track` را باز کن" },
         {
           type: "callout",
           variant: "tip",

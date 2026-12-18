@@ -1,3 +1,6 @@
+import { useEffect } from "react";
+import { useSearchParams } from "react-router";
+import type { BackingTrack } from "@bg/shared";
 import { AlertTriangle, Play, RotateCcw, Square } from "lucide-react";
 import { Fretboard } from "@/components/fretboard/Fretboard";
 import { Button } from "@/components/ui/Button";
@@ -9,7 +12,8 @@ import { faNum } from "@/lib/format";
 import { A_MINOR_PENTATONIC_POS1 } from "@/lib/music/shapes";
 import { BeatIndicator } from "./components/BeatIndicator";
 import { LatencySetting } from "./components/TabPlayer";
-import { backingTrackProblems, backingTracks } from "./content/backingTracks";
+import { pickBackingTrack } from "./backingSelect";
+import { backingTrackProblems, backingTracks, getBackingTrack } from "./content/backingTracks";
 import { useBackingSettings } from "./backingSettings";
 import { useExerciseSettings } from "./exerciseSettings";
 import { useBackingTrack } from "./useBackingTrack";
@@ -21,8 +25,30 @@ const SHAPE = [...A_MINOR_PENTATONIC_POS1];
 const INSTRUMENT_LABEL: Record<Instrument, string> = { drums: "درام", bass: "باس", chords: "آکورد" };
 const pct = (v: number) => Math.round(v * 100);
 
+/** The chords of a track, each once, in order of first appearance (e.g. "A7 D7 E7") */
+const chordSummary = (t: BackingTrack) => [...new Set(t.bars.map((b) => b.chord.name))].join(" ");
+
+/**
+ * Backing tracks: a list (when there is more than one) and the player for the chosen track.
+ * ?track=<id> (a link from a lesson) wins over the last track chosen; see backingSelect.ts.
+ */
 export function BackingPage() {
-  const track = backingTracks[0];
+  const backing = useBackingSettings();
+  const [params, setParams] = useSearchParams();
+  const fromUrl = getBackingTrack(params.get("track"));
+  const track = pickBackingTrack(backingTracks, fromUrl?.id ?? null, backing.settings.selectedId);
+
+  // Link from a lesson: remember it, so /backing opens the same track next time
+  useEffect(() => {
+    if (fromUrl && backing.settings.selectedId !== fromUrl.id) backing.select(fromUrl.id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fromUrl?.id]);
+
+  const choose = (id: string) => {
+    backing.select(id);
+    setParams({ track: id }, { replace: true });
+  };
+
   return (
     <>
       <PageHeader title="بکینگ‌ترک" subtitle="شافل بلوز برای نواختن با گیتار" />
@@ -43,7 +69,27 @@ export function BackingPage() {
           ))}
         </Card>
       )}
-      {track ? <BackingPlayer track={track} /> : <Card>هنوز بکینگ‌ترکی وجود ندارد.</Card>}
+      {backingTracks.length > 1 && (
+        <div className={`${tabStyles.list} ${styles.trackList}`} role="list" aria-label="بکینگ‌ترک‌ها">
+          {backingTracks.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              role="listitem"
+              className={tabStyles.listItem}
+              aria-current={t.id === track?.id ? "true" : undefined}
+              onClick={() => choose(t.id)}
+            >
+              <span className={tabStyles.listTitle}>{t.title}</span>
+              <span className={tabStyles.listMeta}>
+                <bdi dir="ltr">{chordSummary(t)}</bdi> · {faNum(t.bars.length)} میزان · {faNum(t.bpmDefault)} <bdi dir="ltr">BPM</bdi>
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
+      {/* key: a new track = a new player, so the old one stops (its engine is stopped on unmount) */}
+      {track ? <BackingPlayer key={track.id} track={track} /> : <Card>هنوز بکینگ‌ترکی وجود ندارد.</Card>}
     </>
   );
 }

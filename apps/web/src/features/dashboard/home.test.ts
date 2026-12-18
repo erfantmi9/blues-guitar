@@ -86,6 +86,6 @@ describe("routine", () => {
     assert.equal(r.rows.find((x) => x.id === "single-notes")?.to, "/practice?exercise=s1-string1-frets-1-4");
     assert.equal(r.rows.find((x) => x.id === "tuning")?.to, undefined);
     const s4 = lessons.find((l) => l.id === "s4-l1")!;
-    assert.ok(routineFromLesson(s4).rows.some((x) => x.to === "/backing"));
+    assert.ok(routineFromLesson(s4).rows.some((x) => x.to === "/backing?track=a7-shuffle-vamp"));
   });
 });
