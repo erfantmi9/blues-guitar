@@ -6,6 +6,12 @@
   margin-inline: auto;
 }
 
+/* Track list (only with more than one track): same width as the player, above it */
+.trackList {
+  max-inline-size: 720px;
+  margin: 0 auto var(--space-4);
+}
+
 /* ===== Chord and bars ===== */
 
 .display {

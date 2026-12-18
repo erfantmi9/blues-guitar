@@ -61,6 +61,11 @@
 - **Rhythm patterns** (`RhythmPattern` in shared): whole slots only (`hits` = slot indexes, `slotsPerBeat` 1-4). Logic/validation/labels in `lib/practice/rhythm.ts` (tested). `RhythmPlayer` and `TabPlayer` share `usePlayerEngine.ts` (metronome scheduler, count-in, loop, stop on hidden, wake lock) and `BpmControl`; hits use `lib/audio/hit.ts`, clicks stay on whole beats. Settings in `practice:rhythm` v1 (backed up); the display-delay setting is shared with the tab player. Lesson block `{ type: "rhythm", patternId }` draws the static grid.
 - **Bends and vibrato** (for stage 5; no exercise uses them yet): a `TabNote` may have `bend: { steps: 0.25 | 0.5 | 1 | 1.5, release? }` (tab shows the fretted fret + arrow labelled ¼ / ½ / full / 1½; release = arrow back down) and `vibrato: true` (wavy line, stops before the bar line). Not on open strings (validated). Labels, validation and the pitch curve (`pitchPlan`: pick, rise ≤ 0.25 s, release from mid-note, vibrato ±30 cents at 5.5 Hz once the pitch settles and ≥ 0.15 s remain) in `lib/practice/articulation.ts` (tested); `playPluck({ pitch })` follows it through the oscillators' `detune`. Room above string 1 is added only when an exercise has either. The status line names a bend's target (G→A; ¼ = G↗). Checked in headless Chrome (desktop, both themes); the sound was not heard.
 
+## Backing tracks (`/backing`)
+- `?track=<id>` (from lessons; `backingHref()`) wins, then the last track chosen (`practice:backing` v1 `selectedId`, optional, backed up), then the first in the list. Unknown ids fall through, never an error. Logic in `features/practice/backingSelect.ts` (tested).
+- List order: `BACKING_ORDER` in `backingSelect.ts`; unlisted ids go last by id. The list (chords · bars · BPM) shows only with more than one track; changing track remounts the player, which stops playback.
+- Lesson links to `/backing?track=` must name an existing track (`lessonContentProblems`, `backingIds`). s4-l1 links to `a7-shuffle-vamp` explicitly, so a remembered track never changes what the lesson opens.
+
 ## String direction (intentional)
 - Tab: string 1 (thinnest, `e`) on the top line (`TabStaff.tsx`).
 - Fretboard: string 1 at the bottom, as a guitarist sees the neck (`components/fretboard/geometry.ts`).
@@ -87,7 +92,7 @@ Lesson and exercise content comes from the user's teacher. Enter the text **exac
 
 ## Known limitations
 - `tsx` (used by `npm test`) is only declared in `apps/api`; it resolves through workspace hoisting.
-- The backing track page shows only the first track (`backingTracks[0]`), with no selector.
+- Only one backing track exists (`a7-shuffle-vamp`), so the track list on `/backing` is not shown yet. The fretboard shape on that page is always `A Minor Pentatonic` position 1, whatever the track's key.
 - Stage status "locked" and the metronome's `setClick` are not used anywhere.
 - **npm on Windows: drive-letter case.** From a cwd spelled `c:\…` (as VS Code opens the folder), `npm install` / `npm ls` crash inside Arborist ("reading 'location'" / "'edgesOut'"); from `C:\…` the same commands work. Run npm from an uppercase-drive shell (PowerShell `Set-Location C:\...` normalises it). Not a project bug; the build itself is guarded (see below).
 - The rhythm grid scrolls sideways for wide patterns on a phone (16 sixteenths per bar don't fit 390 px); it follows the current slot while playing.

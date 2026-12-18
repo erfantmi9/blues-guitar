@@ -1,5 +1,6 @@
 import type { Lesson, Stage, TrackId } from "@bg/shared";
 import { exercises } from "@/features/practice/content";
+import { backingTracks } from "@/features/practice/content/backingTracks";
 import { rhythmPatterns } from "@/features/practice/content/rhythmPatterns";
 import { buildStages, lessonContentProblems, stagesOfTrack, validateStructure } from "../structure";
 import { recommendedOrder } from "./order";
@@ -41,6 +42,7 @@ if (import.meta.env.DEV) {
     ...lessonContentProblems(lessons, {
       exerciseIds: new Set(exercises.map((e) => e.id)),
       rhythmIds: new Set(rhythmPatterns.map((r) => r.id)),
+      backingIds: new Set(backingTracks.map((t) => t.id)),
     }),
   ];
   if (problems.length) console.error("[lessons] content problems:\n" + problems.join("\n"));

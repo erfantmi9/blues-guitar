@@ -15,7 +15,7 @@ import {
 import { createStore } from "@/lib/storage/store";
 import { createLocalStorageAdapter } from "@/lib/storage/localStorageAdapter";
 import type { KeyDef, StorageAdapter } from "@/lib/storage/types";
-import { isExerciseSettings, isGlossaryProgress, isLessonProgress, summarize } from "./backupSchema";
+import { isBackingSettings, isExerciseSettings, isGlossaryProgress, isLessonProgress, summarize } from "./backupSchema";
 
 /** In-memory adapter; optionally throws on the n-th write (to test rollback) */
 function memoryAdapter(failOnWrite?: number): StorageAdapter & { map: Map<string, string> } {
@@ -185,6 +185,15 @@ describe("backup validation", () => {
       parse(ok({ "lesson-progress:s1-l1": { v: 1, data: done }, "lesson-progress:s2-l1": { v: 1, data: null } })),
       { ok: false, error: "invalid-data" },
     );
+  });
+
+  it("practice:backing accepts data from before the track list (no selectedId) and a chosen track", () => {
+    const ch = { on: true, volume: 0.8 };
+    const before = { bpmById: { "a7-shuffle-vamp": 70 }, countIn: true, mix: { master: 0.9, drums: ch, bass: ch, chords: ch } };
+    assert.ok(isBackingSettings(before));
+    assert.ok(isBackingSettings({ ...before, selectedId: null }));
+    assert.ok(isBackingSettings({ ...before, selectedId: "a7-shuffle-vamp" }));
+    assert.ok(!isBackingSettings({ ...before, selectedId: 5 }));
   });
 
   it("a file over 2 MB is rejected before parsing", () => {

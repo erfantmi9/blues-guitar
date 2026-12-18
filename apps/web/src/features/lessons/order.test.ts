@@ -99,6 +99,7 @@ describe("tracks and stages", () => {
 
 const rhythmDir = join(dirname(fileURLToPath(import.meta.url)), "../practice/content/rhythms");
 const exerciseDir = join(dirname(fileURLToPath(import.meta.url)), "../practice/content/exercises");
+const backingDir = join(dirname(fileURLToPath(import.meta.url)), "../practice/content/backing");
 const idsIn = async (d: string) =>
   new Set(
     await Promise.all(
@@ -107,7 +108,7 @@ const idsIn = async (d: string) =>
         .map(async (f) => ((await import(pathToFileURL(join(d, f)).href)).default as { id: string }).id),
     ),
   );
-const refs = { exerciseIds: await idsIn(exerciseDir), rhythmIds: await idsIn(rhythmDir) };
+const refs = { exerciseIds: await idsIn(exerciseDir), rhythmIds: await idsIn(rhythmDir), backingIds: await idsIn(backingDir) };
 
 /**
  * Lessons whose sections don't add up to the declared duration. Written before this check existed;
@@ -137,15 +138,16 @@ describe("lesson content", () => {
     assert.equal(sectionDurationTotal(l).min, 35);
   });
 
-  it("the reference check catches unknown exercise and pattern ids", () => {
+  it("the reference check catches unknown exercise, pattern and backing track ids", () => {
     const l = lessons.find((x) => x.id === "timing-l1")!;
     const broken = {
       ...l,
-      sections: [{ id: "x", title: "x", duration: 1, blocks: [{ type: "rhythm" as const, patternId: "nope" }, { type: "link" as const, to: "/practice?exercise=nope", text: "x" }] }],
+      sections: [{ id: "x", title: "x", duration: 1, blocks: [{ type: "rhythm" as const, patternId: "nope" }, { type: "link" as const, to: "/practice?exercise=nope", text: "x" }, { type: "link" as const, to: "/backing?track=nope", text: "x" }] }],
     };
     const p = lessonContentProblems([broken], refs).join(" | ");
     assert.match(p, /unknown rhythm pattern "nope"/);
     assert.match(p, /unknown exercise "nope"/);
+    assert.match(p, /unknown backing track "nope"/);
   });
 
   it("note tables in the notes lessons are built from noteAt and match the reference names", () => {

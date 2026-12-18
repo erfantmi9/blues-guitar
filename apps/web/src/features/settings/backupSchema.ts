@@ -40,6 +40,7 @@ export const isMetronomeSettings = (x: unknown) =>
 const isChannel = (c: unknown) => isObject(c) && isBool(c.on) && isFiniteNumber(c.volume);
 export const isBackingSettings = (x: unknown) =>
   isObject(x) &&
+  (x.selectedId === undefined || x.selectedId === null || isString(x.selectedId)) &&
   isRecordOf(x.bpmById, isFiniteNumber) &&
   isBool(x.countIn) &&
   isObject(x.mix) &&

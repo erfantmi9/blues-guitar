@@ -4,6 +4,8 @@ import { clampToTrack, DEFAULT_MIX, type BackingMix, type Instrument } from "@/l
 import { defineKey, useStoredValue } from "@/lib/storage";
 
 export type BackingSettings = {
+  /** Last track chosen in the list (missing in data saved before the list existed = the first track) */
+  selectedId?: string | null;
   /** Last BPM per track (no entry = the track's default) */
   bpmById: Record<string, number>;
   countIn: boolean;
@@ -42,6 +44,7 @@ export function useBackingSettings() {
         }),
       [set],
     ),
+    select: useCallback((id: string) => set((s) => ({ ...s, selectedId: id })), [set]),
     setCountIn: useCallback((countIn: boolean) => set((s) => ({ ...s, countIn })), [set]),
     setChannel: useCallback(
       (name: Instrument, patch: Partial<BackingMix[Instrument]>) =>

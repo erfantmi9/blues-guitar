@@ -1,5 +1,6 @@
 import type { BackingTrack } from "@bg/shared";
 import { validateBackingTrack } from "@/lib/audio/backing";
+import { compareBackingTracks } from "../backingSelect";
 
 /**
  * Backing track registry.
@@ -33,7 +34,8 @@ if (problems.length) {
   );
 }
 
-export const backingTracks: BackingTrack[] = valid.sort((a, b) => a.id.localeCompare(b.id));
+/** In list order (BACKING_ORDER in ../backingSelect.ts) */
+export const backingTracks: BackingTrack[] = valid.sort(compareBackingTracks);
 
 /** Content errors; shown in the UI only in development */
 export const backingTrackProblems: readonly BackingTrackProblem[] = problems;
